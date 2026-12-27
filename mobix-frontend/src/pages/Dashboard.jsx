@@ -1,28 +1,25 @@
+import { formatPrice } from '../catalog'
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import api from '../api'
 import { useAuth } from '../context/AuthContext'
 import './Dashboard.css'
 
 export default function Dashboard() {
   const { user } = useAuth()
-  const navigate = useNavigate()
   const [listings, setListings] = useState([])
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    if (!user) { navigate('/login'); return }
     fetchMyListings()
   }, [user])
 
   const fetchMyListings = async () => {
     setLoading(true)
+    setError('')
     try {
-      const token = localStorage.getItem('mobix_token')
-      const res = await api.get('/listings/my', {
-        headers: { Authorization: `Bearer ${token}` }
-      })
+      const res = await api.get('/listings/my', { private: true })
       setListings(res.data.listings)
     } catch (err) {
       setError(err.response?.data?.error || 'Could not finish this request. Refresh and try again.')
@@ -33,11 +30,9 @@ export default function Dashboard() {
 
   const handleDelete = async (id) => {
     if (!window.confirm('Remove this ad from Mobix? Existing conversations will be kept.')) return
+    setError('')
     try {
-      const token = localStorage.getItem('mobix_token')
-      await api.delete(`/listings/${id}`, {
-        headers: { Authorization: `Bearer ${token}` }
-      })
+      await api.delete(`/listings/${id}`, { private: true })
       setListings(l => l.filter(listing => listing.id !== id))
     } catch (err) {
       setError(err.response?.data?.error || 'Could not finish this request. Refresh and try again.')
@@ -45,11 +40,11 @@ export default function Dashboard() {
   }
 
   const handleMarkSold = async (id) => {
+    setError('')
     try {
-      const token = localStorage.getItem('mobix_token')
       await api.put(`/listings/${id}`,
         { status: 'sold' },
-        { headers: { Authorization: `Bearer ${token}` } }
+        { private: true }
       )
       setListings(l => l.map(listing =>
         listing.id === id ? { ...listing, status: 'sold' } : listing
@@ -58,9 +53,6 @@ export default function Dashboard() {
       setError(err.response?.data?.error || 'Could not finish this request. Refresh and try again.')
     }
   }
-
-  const formatPrice = (price) =>
-    'Rs. ' + price.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',')
 
   const statusColor = { active: '#22C55E', sold: '#F59E0B', removed: '#F43F5E' }
 
@@ -101,6 +93,8 @@ export default function Dashboard() {
             <div className="dash-loading">
               <i className="ti ti-loader-2 spin" /> Loading...
             </div>
+          ) : error && !listings.length ? (
+            <button className="cat-tab" onClick={fetchMyListings}>Retry</button>
           ) : listings.length === 0 ? (
             <div className="dash-empty">
               <i className="ti ti-inbox" />

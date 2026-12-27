@@ -30,7 +30,7 @@ export default function Navbar() {
                 <i className="ti ti-plus" />
                 Post a listing
               </Link>
-              <button className="navbar-logout" onClick={logout}>
+              <button aria-label="Log out" className="navbar-logout" onClick={logout}>
                 <i className="ti ti-logout" />
               </button>
             </>

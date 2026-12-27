@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react'
-import { useParams, useNavigate, Link } from 'react-router-dom'
+import { useParams, Link } from 'react-router-dom'
 import api from '../api'
 import { useAuth } from '../context/AuthContext'
 import './Messages.css'
@@ -7,54 +7,53 @@ import './Messages.css'
 export default function Messages() {
   const { listingId, userId } = useParams()
   const { user } = useAuth()
-  const navigate = useNavigate()
   const [conversations, setConversations] = useState([])
   const [messages, setMessages] = useState([])
   const [newMessage, setNewMessage] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [refreshFailed, setRefreshFailed] = useState(false)
   const [sending, setSending] = useState(false)
   const bottomRef = useRef(null)
 
+  const [revision, setRevision] = useState(0)
   useEffect(() => {
-    if (!user) { navigate('/login'); return }
-    fetchConversations()
-  }, [user])
-
-  useEffect(() => {
-    if (listingId && userId) fetchThread()
-  }, [listingId, userId])
+    const controller = new AbortController()
+    const { signal } = controller
+    let busy = false
+    async function refresh() {
+      if (busy || document.hidden) return
+      busy = true
+      try {
+        const options = { private: true, signal }
+        const [inbox, thread] = await Promise.all([
+          api.get('/messages/conversations', options),
+          listingId && userId ? api.get(`/messages/${listingId}/${userId}`, options) : null,
+        ])
+        if (signal.aborted) return
+        setRefreshFailed(false)
+        setConversations(inbox.data.conversations)
+        if (thread) setMessages(thread.data.messages)
+      } catch {
+        if (!signal.aborted) setRefreshFailed(true)
+      } finally {
+        if (!signal.aborted) setLoading(false)
+        busy = false
+      }
+    }
+    refresh()
+    const timer = setInterval(refresh, 10000)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      controller.abort()
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', refresh)
+    }
+  }, [listingId, userId, revision])
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [messages])
-
-  const token = () => localStorage.getItem('mobix_token')
-
-  const fetchConversations = async () => {
-    setLoading(true)
-    try {
-      const res = await api.get('/messages/conversations', {
-        headers: { Authorization: `Bearer ${token()}` }
-      })
-      setConversations(res.data.conversations)
-    } catch (err) {
-      setError(err.response?.data?.error || 'Unable to connect. Please try again.')
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const fetchThread = async () => {
-    try {
-      const res = await api.get(`/messages/${listingId}/${userId}`, {
-        headers: { Authorization: `Bearer ${token()}` }
-      })
-      setMessages(res.data.messages)
-    } catch (err) {
-      setError(err.response?.data?.error || 'Unable to connect. Please try again.')
-    }
-  }
+  }, [messages.length])
 
   const handleSend = async (e) => {
     e.preventDefault()
@@ -66,10 +65,9 @@ export default function Messages() {
         receiver_id: parseInt(userId),
         listing_id: parseInt(listingId),
         content: newMessage.trim()
-      }, { headers: { Authorization: `Bearer ${token()}` } })
+      }, { private: true })
       setNewMessage('')
-      fetchThread()
-      fetchConversations()
+      setRevision(n => n + 1)
     } catch (err) {
       setError(err.response?.data?.error || 'Unable to connect. Please try again.')
     } finally {
@@ -91,6 +89,7 @@ export default function Messages() {
 
   return (
     <div className="messages-page">
+      {refreshFailed && <p role="alert">Could not refresh messages. Retrying automatically.</p>}
       {error && <p role="alert">{error}</p>}
       <div className={listingId ? "messages-inner has-thread" : "messages-inner"}>
         <aside className="conversations-panel">

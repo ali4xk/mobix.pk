@@ -1,12 +1,10 @@
+import { categories, CONDITIONS, CITIES } from '../catalog'
 import { useSearchParams } from 'react-router-dom'
 import ListingCard from '../components/ListingCard'
 import useListings from '../useListings'
 import './Browse.css'
 
-import { categories } from '../catalog'
 const CATEGORIES = Object.keys(categories)
-const CITIES = ['Lahore', 'Karachi', 'Islamabad', 'Rawalpindi', 'Faisalabad', 'Multan', 'Peshawar']
-const CONDITIONS = ['Like New', 'Excellent', 'Good', 'Fair', 'For Parts']
 
 export default function Browse() {
   const [params, setParams] = useSearchParams()

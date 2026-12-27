@@ -1,8 +1,9 @@
-from flask import Blueprint, request, jsonify
+from uuid import uuid4
+from flask import current_app, Blueprint, request, jsonify
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from app import db
 from app.models.listing import Listing, ListingImage
-from app.utils import upload_image
+from app.utils import prepare_image, upload_image, remove_image
 
 listings_bp = Blueprint("listings", __name__)
 
@@ -30,7 +31,7 @@ def listing_fields(data, partial=False):
         if key not in data and (partial or key == "description"):
             continue
         value = data.get(key)
-        if not isinstance(value, str) or len(value.strip()) > limit or (key != "description" and not value.strip()):
+        if not isinstance(value, str) or "\x00" in value or len(value.strip()) > limit or (key != "description" and not value.strip()):
             raise ValueError(f"Invalid {key}")
         fields[key] = value.strip()
     if "category" in fields and fields["category"] not in VALID_CATEGORIES:
@@ -56,26 +57,38 @@ def create_listing():
         return jsonify(error=str(error)), 400
 
     images = request.files.getlist("images")
-    if len(images) < 2:
-        return jsonify({"error": "At least 2 images are required"}), 400
+    if not 2 <= len(images) <= 8:
+        return jsonify(error="Upload between 2 and 8 photos"), 400
+    try:
+        photos = [prepare_image(image) for image in images]
+    except ValueError as error:
+        return jsonify(error=str(error)), 400
 
-    listing = Listing(user_id=int(user_id), **fields)
+    # Release the connection used for authentication during remote uploads.
+    db.session.remove()
+    uploaded = []
+    try:
+        listing = Listing(user_id=int(user_id), **fields)
+        for i, photo in enumerate(photos):
+            public_id = "mobix/" + uuid4().hex
+            url = upload_image(photo, public_id)
+            uploaded.append(public_id)
+            listing.images.append(ListingImage(image_url=url, is_primary=(i == 0)))
+        db.session.add(listing)
+        db.session.flush()
+        listing_id = listing.id
+        db.session.commit()
+    except Exception as error:
+        db.session.rollback()
+        current_app.logger.error("Listing creation failed (%s)", type(error).__name__)
+        for public_id in uploaded:
+            try:
+                remove_image(public_id)
+            except Exception:
+                current_app.logger.warning("Photo cleanup failed for %s", public_id)
+        return jsonify(error="Could not save the listing. Please try again."), 503
 
-    db.session.add(listing)
-    db.session.flush()
-
-    for i, image in enumerate(images):
-        url = upload_image(image)
-        listing_image = ListingImage(
-            listing_id=listing.id,
-            image_url=url,
-            is_primary=(i == 0)
-        )
-        db.session.add(listing_image)
-
-    db.session.commit()
-
-    return jsonify({"message": "Listing created successfully", "listing_id": listing.id}), 201
+    return jsonify({"message": "Listing created successfully", "listing_id": listing_id}), 201
 
 
 @listings_bp.route("", methods=["GET"])
@@ -96,7 +109,7 @@ def get_listings():
     except ValueError:
         return jsonify(error="Invalid price or page number"), 400
 
-    query = Listing.query.filter_by(status="active")
+    query = Listing.query.options(db.selectinload(Listing.images)).filter_by(status="active")
 
     if category:
         query = query.filter_by(category=category)
@@ -109,6 +122,8 @@ def get_listings():
     if max_price:
         query = query.filter(Listing.price <= high)
     if search:
+        if len(search) > 200 or "\x00" in search:
+            return jsonify(error="Invalid search query"), 400
         search = search.strip()
         query = query.filter(
             Listing.title.ilike(f"%{search}%") |
@@ -121,7 +136,7 @@ def get_listings():
 
     listings = []
     for listing in pagination.items:
-        primary_image = ListingImage.query.filter_by(listing_id=listing.id, is_primary=True).first()
+        primary_image = next((photo for photo in listing.images if photo.is_primary), None)
         listings.append({
             "id": listing.id,
             "title": listing.title,
@@ -132,7 +147,7 @@ def get_listings():
             "category": listing.category,
             "city": listing.city,
             "image": primary_image.image_url if primary_image else None,
-            "created_at": listing.created_at.isoformat()
+            "created_at": listing.created_at.isoformat() + "Z"
         })
 
     return jsonify({
@@ -147,11 +162,11 @@ def get_listings():
 @jwt_required()
 def get_my_listings():
     user_id = get_jwt_identity()
-    listings = Listing.query.filter_by(user_id=int(user_id)).filter(Listing.status != "removed").order_by(Listing.created_at.desc(), Listing.id.desc()).all()
+    listings = Listing.query.options(db.selectinload(Listing.images)).filter_by(user_id=int(user_id)).filter(Listing.status != "removed").order_by(Listing.created_at.desc(), Listing.id.desc()).all()
 
     result = []
     for listing in listings:
-        primary_image = ListingImage.query.filter_by(listing_id=listing.id, is_primary=True).first()
+        primary_image = next((photo for photo in listing.images if photo.is_primary), None)
         result.append({
             "id": listing.id,
             "title": listing.title,
@@ -163,7 +178,7 @@ def get_my_listings():
             "city": listing.city,
             "status": listing.status,
             "image": primary_image.image_url if primary_image else None,
-            "created_at": listing.created_at.isoformat()
+            "created_at": listing.created_at.isoformat() + "Z"
         })
 
     return jsonify({"listings": result}), 200
@@ -171,7 +186,7 @@ def get_my_listings():
 
 @listings_bp.route("/<int:listing_id>", methods=["GET"])
 def get_listing(listing_id):
-    listing = Listing.query.get_or_404(listing_id)
+    listing = db.get_or_404(Listing, listing_id)
 
     if listing.status == "removed":
         return jsonify(error="Listing not found"), 404
@@ -193,7 +208,7 @@ def get_listing(listing_id):
         "seller_id": listing.user_id,
         "seller_name": listing.seller.name,
         "images": [img.image_url for img in images],
-        "created_at": listing.created_at.isoformat()
+        "created_at": listing.created_at.isoformat() + "Z"
     }), 200
 
 
@@ -201,7 +216,7 @@ def get_listing(listing_id):
 @jwt_required()
 def update_listing(listing_id):
     user_id = get_jwt_identity()
-    listing = Listing.query.get_or_404(listing_id)
+    listing = db.get_or_404(Listing, listing_id)
 
     if str(listing.user_id) != str(user_id):
         return jsonify({"error": "Unauthorized"}), 403
@@ -229,7 +244,7 @@ def update_listing(listing_id):
 @jwt_required()
 def delete_listing(listing_id):
     user_id = get_jwt_identity()
-    listing = Listing.query.get_or_404(listing_id)
+    listing = db.get_or_404(Listing, listing_id)
 
     if str(listing.user_id) != str(user_id):
         return jsonify({"error": "Unauthorized"}), 403

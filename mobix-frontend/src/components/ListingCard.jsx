@@ -1,18 +1,8 @@
-import { categories } from '../catalog'
+import { categories, formatPrice, conditionColor } from '../catalog'
 import { Link } from 'react-router-dom'
 import './ListingCard.css'
 
 export default function ListingCard({ listing }) {
-  const formatPrice = (price) =>
-    'Rs. ' + price.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',')
-
-  const conditionColor = {
-    'Like New': '#22C55E',
-    'Excellent': '#3B82F6',
-    'Good': '#F59E0B',
-    'Fair': '#F97316',
-    'For Parts': '#F43F5E',
-  }
 
   return (
     <Link to={`/listing/${listing.id}`} className="listing-card">

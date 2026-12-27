@@ -1,5 +1,5 @@
 from app import db
-from datetime import datetime
+from datetime import datetime, timezone
 
 class User(db.Model):
     __tablename__ = "users"
@@ -12,7 +12,7 @@ class User(db.Model):
     city = db.Column(db.String(100), nullable=True)
     cnic_verified = db.Column(db.Boolean, default=False)
     is_admin = db.Column(db.Boolean, default=False)
-    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc).replace(tzinfo=None))
 
     listings = db.relationship("Listing", backref="seller", lazy=True)
     sent_messages = db.relationship("Message", foreign_keys="Message.sender_id", backref="sender", lazy=True)

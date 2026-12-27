@@ -1,123 +1,57 @@
-# 🛒 Mobix.pk
+# Mobix.pk
 
-**Pakistan's trusted marketplace for buying and selling used mobile phones and electronics.**
+[Mobix](https://www.mobix.com.pk/) is a Pakistani marketplace for used electronics. Phones and accessories appear first across 12 categories. Buyers can search by product, filter by city, price and condition, and message sellers. Sellers can post, edit, mark sold and remove ads.
 
-Mobix.pk is a niche, trust-focused alternative to generic classifieds like OLX — built specifically for electronics. Every listing goes through condition grading, and the platform is designed from the ground up to make used-device transactions safer and more transparent in Pakistan.
+This branch uses React, Vite and CSS in `mobix-frontend`, with Flask, SQLAlchemy and JWT authentication in `mobix-backend`. PostgreSQL stores marketplace data and Cloudinary stores listing photos.
 
----
+## Local setup on Windows
 
-## 🚀 Features
+Use Python 3.12 and Node.js 22.12 or newer. Run the following in PowerShell from the repository root.
 
-- 📱 **Electronics-only listings** — mobiles, laptops, tablets, accessories, gaming gear
-- 🔍 **Advanced search & filters** — by brand, model, price range, city, and condition
-- ✅ **Standardized condition grading** — Like New / Excellent / Good / Fair / For Parts
-- 🔐 **Seller verification** — phone OTP, CNIC check, and IMEI blacklist verification
-- 💬 **In-app messaging** — buyers and sellers chat directly on the platform
-- ⭐ **Reviews & ratings** — build trust through transaction history
-- 🏷️ **Mobix Verified badge** — listings inspected by partner repair shops
-- 🛡️ **Buyer protection** — escrow payments and dispute resolution *(coming soon)*
-- 🔔 **Wishlist & alerts** — get notified when a matching listing is posted
-
----
-
-## 🧱 Tech Stack
-
-| Layer | Technology |
-|---|---|
-| Frontend | React + Tailwind CSS |
-| Backend | Flask (Python) |
-| Database | PostgreSQL |
-| Authentication | JWT + Google OAuth |
-| Image Storage | Cloudinary |
-| Frontend Hosting | Vercel |
-| Backend Hosting | Railway |
-| Payments *(Phase 2)* | JazzCash / Easypaisa |
-
----
-
-## 📁 Project Structure
-
-```
-mobix.pk/
-├── backend/          # Flask REST API
-│   ├── app/
-│   │   ├── models/   # Database models
-│   │   ├── routes/   # API endpoints
-│   │   └── utils/    # Helpers and validators
-│   ├── migrations/   # Database migrations
-│   ├── .env.example
-│   └── run.py
-├── frontend/         # React app
-│   ├── src/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   └── services/
-│   └── public/
-└── README.md
+```powershell
+cd mobix-backend
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+Copy-Item -Path .env.example -Destination .env -Confirm
+.\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
----
+On first setup, put the generated value in the local `JWT_SECRET_KEY` setting. Keep existing environment files if already configured. The example uses a development SQLite database. For PostgreSQL, point `DATABASE_URL` to a dedicated development database. Use separate Cloudinary test credentials to publish photos. Never commit credentials or put them in Vite variables.
 
-## ⚙️ Local Setup
-
-### Prerequisites
-- Python 3.10+
-- Node.js 18+
-- PostgreSQL 15+
-
-### Backend
-
-```bash
-cd backend
-python -m venv venv
-venv\Scripts\Activate       # Windows
-pip install -r requirements.txt
+```powershell
+.\.venv\Scripts\python.exe run.py
 ```
 
-Create a `.env` file (see `.env.example`):
-```
-DATABASE_URL=postgresql://mobix_user:mobix123@localhost:5432/mobix
-JWT_SECRET_KEY=your_secret_key
-CLOUDINARY_URL=your_cloudinary_url
-```
+The API starts on port 5000. Open [the health endpoint](http://localhost:5000/api/health) to check database connectivity. Startup creates missing tables. It does not migrate existing tables.
 
-Run migrations and start the server:
-```bash
-flask db upgrade
-flask run
-```
+In a second terminal at the repository root, start the frontend.
 
-### Frontend
-
-```bash
-cd frontend
-npm install
+```powershell
+cd mobix-frontend
+npm ci
 npm run dev
 ```
 
----
+Visit [the local app](http://localhost:5173). Development defaults to the local API. Set `VITE_API_URL` in a local frontend environment file to change it. Include the final `/api` segment.
 
-## 🗺️ Roadmap
+## Checks before deployment
 
-- [x] Project setup & database schema
-- [x] Flask backend — auth, listings, image upload
-- [x] React frontend — home, browse, listing detail
-- [x] User dashboard — create and manage listings
-- [x] In-app messaging
-- [ ] Reviews & reports
-- [ ] Admin panel
-- [ ] IMEI verification & CNIC check
-- [ ] Escrow payments
-- [ ] Dealer onboarding
+- From the backend folder run `python -m unittest discover -s tests` with the virtual environment active. These tests use an isolated SQLite database and simulated Cloudinary responses.
+- From the frontend folder run `npm run lint -- src` and `npm run build`.
+- Test two accounts on staging. Follow a protected link through registration, reload, post an ad, edit its price, find it from another account and exchange messages. Mark it sold and confirm it leaves search. Remove it and confirm the conversation remains available.
+- Verify photo order and orientation with real Cloudinary uploads. Use 2–8 still JPEG, PNG or WebP photos per listing, up to 5 MB and 20 megapixels each. The server converts them to JPEG and limits the longest side to 2048 pixels. Edits keep the original photos.
+- Test direct navigation and refresh on listing, dashboard and message URLs. Check signed-out redirects, sign-in, logout across tabs and rejected sessions.
 
----
+## Hosting
 
-## 👤 Author/Developer:
+Deploy the API before the frontend. The backend entry point is `run:app`. Use the hosting provider's production WSGI server. Configure PostgreSQL, a unique JWT secret and Cloudinary credentials on the server. Set `FRONTEND_ORIGINS` to a comma-separated list of exact frontend origins. The production defaults allow the apex and www Mobix domains. Add the staging origin explicitly on the staging API.
 
-**Muhammad Ali** — [@ali4xk](https://github.com/ali4xk)
+Build the frontend from `mobix-frontend` with `npm run build` and serve `dist`. Set `VITE_API_URL` before building a preview to keep it on staging. Production builds default to the existing Render API. Vercel rewrites support browser refreshes on client routes.
 
----
+## Current limits
 
-## 📄 License
+Condition grades come from sellers. Mobix does not verify identity, ownership or IMEI status, process payments or provide escrow. Removal hides the ad but retains its data, photos and conversation history. Messaging refreshes every ten seconds while the tab is visible.
 
-This project is public for portfolio purposes only. See LICENSE — all rights reserved.
+## License
+
+Developed by Muhammad Ali. All rights reserved. See LICENSE.

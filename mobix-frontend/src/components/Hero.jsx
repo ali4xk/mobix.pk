@@ -1,9 +1,8 @@
+import { categories, CITIES } from '../catalog'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './Hero.css'
 
-import { categories } from '../catalog'
-const CITIES = ['Any city', 'Lahore', 'Karachi', 'Islamabad', 'Rawalpindi', 'Faisalabad', 'Multan', 'Peshawar']
 const PRICE_RANGES = [
   { label: 'Any price', min: '', max: '' },
   { label: 'Under Rs. 20,000', min: '', max: '20000' },
@@ -35,8 +34,6 @@ export default function Hero() {
     navigate(`/browse?search=${encodeURIComponent(tag)}`)
   }
 
-
-
   return (
     <section className="hero">
       <div className="hero-inner">
@@ -53,7 +50,7 @@ export default function Hero() {
             {Object.entries(categories).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
           </select>
           <select aria-label="City" value={city} onChange={e => setCity(e.target.value)}>
-            {CITIES.map(c => <option key={c}>{c}</option>)}
+            {['Any city', ...CITIES].map(c => <option key={c}>{c}</option>)}
           </select>
           <select aria-label="Price range" value={priceRange.label} onChange={e => setPriceRange(PRICE_RANGES.find(p => p.label === e.target.value))}>
             {PRICE_RANGES.map(p => <option key={p.label}>{p.label}</option>)}

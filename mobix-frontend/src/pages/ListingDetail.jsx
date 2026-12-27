@@ -1,4 +1,4 @@
-import { categories } from '../catalog'
+import { categories, formatPrice, conditionColor } from '../catalog'
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import api from '../api'
@@ -14,14 +14,6 @@ export default function ListingDetail() {
   const [activeImg, setActiveImg] = useState(0)
   const [loading, setLoading] = useState(true)
 
-  const conditionColor = {
-    'Like New': '#22C55E',
-    'Excellent': '#3B82F6',
-    'Good': '#F59E0B',
-    'Fair': '#F97316',
-    'For Parts': '#F43F5E',
-  }
-
   useEffect(() => {
     const controller = new AbortController()
     const { signal } = controller
@@ -36,9 +28,6 @@ export default function ListingDetail() {
       .finally(() => { if (!signal.aborted) setLoading(false) })
     return () => controller.abort()
   }, [id])
-
-  const formatPrice = (price) =>
-    'Rs. ' + price.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',')
 
   const handleContact = () => {
     if (!user) {

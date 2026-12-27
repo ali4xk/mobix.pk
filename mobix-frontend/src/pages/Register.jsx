@@ -1,13 +1,13 @@
+import { CITIES } from '../catalog'
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import api from '../api'
 import { useAuth } from '../context/AuthContext'
 import './Auth.css'
 
-const CITIES = ['Lahore', 'Karachi', 'Islamabad', 'Rawalpindi', 'Faisalabad', 'Multan', 'Peshawar']
-
 export default function Register() {
   const { login } = useAuth()
+  const { state } = useLocation()
   const navigate = useNavigate()
   const [form, setForm] = useState({ name: '', email: '', phone: '', password: '', city: '' })
   const [error, setError] = useState('')
@@ -22,7 +22,7 @@ export default function Register() {
     try {
       const res = await api.post('/auth/register', form)
       login(res.data.user, res.data.token)
-      navigate('/')
+      navigate(state?.from || '/', { replace: true })
     } catch (err) {
       setError(err.response?.data?.error || 'Something went wrong')
     } finally {
@@ -37,7 +37,7 @@ export default function Register() {
         <h1 className="auth-title">Create account</h1>
         <p className="auth-sub">Join Pakistan's trusted electronics marketplace</p>
 
-        {error && <div className="auth-error"><i className="ti ti-alert-circle" /> {error}</div>}
+        {error && <div className="auth-error" role="alert"><i className="ti ti-alert-circle" /> {error}</div>}
 
         <form className="auth-form" onSubmit={handleSubmit}>
           <div className="form-group">
@@ -57,7 +57,7 @@ export default function Register() {
             <label className="form-label">Email</label>
             <input
               className="form-input"
-              type="email"
+              type="email" autoComplete="email"
               name="email"
               placeholder="you@example.com"
               value={form.email}
@@ -70,7 +70,7 @@ export default function Register() {
             <label className="form-label">Phone number</label>
             <input
               className="form-input"
-              type="tel"
+              type="tel" autoComplete="tel"
               name="phone"
               placeholder="03001234567"
               value={form.phone}
@@ -99,7 +99,8 @@ export default function Register() {
               className="form-input"
               type="password"
               name="password"
-              placeholder="Create a password"
+              minLength={8} maxLength={128} autoComplete="new-password"
+              placeholder="At least 8 characters"
               value={form.password}
               onChange={handleChange}
               required
@@ -112,7 +113,7 @@ export default function Register() {
         </form>
 
         <p className="auth-switch">
-          Already have an account? <Link to="/login">Login</Link>
+          Already have an account? <Link state={state} to="/login">Login</Link>
         </p>
       </div>
     </div>

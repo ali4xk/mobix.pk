@@ -1,21 +1,11 @@
+import { categories, CONDITIONS, CONDITION_DESC, CITIES } from '../catalog'
 import { useState, useEffect } from 'react'
-import { useNavigate, useParams, Navigate } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import api from '../api'
 import { useAuth } from '../context/AuthContext'
 import './CreateListing.css'
 
-import { categories } from '../catalog'
 const CATEGORIES = Object.keys(categories)
-const CONDITIONS = ['Like New', 'Excellent', 'Good', 'Fair', 'For Parts']
-const CITIES = ['Lahore', 'Karachi', 'Islamabad', 'Rawalpindi', 'Faisalabad', 'Multan', 'Peshawar']
-
-const CONDITION_DESC = {
-  'Like New': 'No scratches, original accessories, under 3 months old',
-  'Excellent': 'Minor signs of use, fully functional, all accessories',
-  'Good': 'Visible wear but fully functional, may lack some accessories',
-  'Fair': 'Noticeable damage or missing parts, functional with caveats',
-  'For Parts': 'Not fully functional, sold as-is for repair or parts',
-}
 
 export default function CreateListing() {
   const { id } = useParams()
@@ -53,15 +43,20 @@ export default function CreateListing() {
     return () => urls.forEach(url => URL.revokeObjectURL(url))
   }, [images])
 
-  if (!user) return <Navigate to="/login" state={{ from: location.pathname }} replace />
   if (id && loaded !== id) return <p className="empty">{error || 'Loading listing…'}</p>
 
   const handleChange = (e) => setForm(f => ({ ...f, [e.target.name]: e.target.value }))
 
   const handleImages = (e) => {
     const files = Array.from(e.target.files)
+    e.target.value = ''
+    if (images.length + files.length > 8) return setError('Choose up to 8 photos.')
+    if (files.some(file => !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024)) {
+      setError('Choose JPEG, PNG or WebP photos up to 5 MB each.')
+      return
+    }
+    setError('')
     setImages(old => [...old, ...files])
-    e.target.value = ""
   }
 
   const removeImage = (index) => {
@@ -80,9 +75,8 @@ export default function CreateListing() {
 
     setLoading(true)
     try {
-      const token = localStorage.getItem('mobix_token')
       if (id) {
-        await api.put('/listings/' + id, form, { headers: { Authorization: 'Bearer ' + token } })
+        await api.put('/listings/' + id, form, { private: true })
         navigate('/listing/' + id)
         return
       }
@@ -90,9 +84,7 @@ export default function CreateListing() {
       Object.entries(form).forEach(([k, v]) => formData.append(k, v))
       images.forEach(img => formData.append('images', img))
 
-      const res = await api.post('/listings', formData, {
-        headers: { Authorization: `Bearer ${token}` }
-      })
+      const res = await api.post('/listings', formData, { private: true, timeout: 180000 })
       navigate(`/listing/${res.data.listing_id}`)
     } catch (err) {
       setError(err.response?.data?.error || 'Something went wrong')
@@ -108,12 +100,6 @@ export default function CreateListing() {
           <h1 className="create-title">{id ? 'Edit listing' : 'Post a listing'}</h1>
           <p className="create-sub">Fill in the details about your device</p>
         </div>
-
-        {error && (
-          <div className="create-error">
-            <i className="ti ti-alert-circle" /> {error}
-          </div>
-        )}
 
         <form className="create-form" onSubmit={handleSubmit}>
           <div className="form-section">
@@ -194,8 +180,8 @@ export default function CreateListing() {
             <div className="image-upload-area" onClick={() => document.getElementById('img-input').click()}>
               <i className="ti ti-camera-plus" />
               <span>Click to upload photos</span>
-              <span className="upload-hint">JPG, PNG — minimum 2 photos required</span>
-              <input id="img-input" type="file" multiple accept="image/*"
+              <span className="upload-hint">2–8 JPEG, PNG or WebP photos, up to 5 MB and 20 MP each</span>
+              <input id="img-input" type="file" multiple accept="image/jpeg,image/png,image/webp"
                 onChange={handleImages} style={{ display: 'none' }} />
             </div>
 
@@ -205,7 +191,7 @@ export default function CreateListing() {
                   <div key={i} className="preview-wrap">
                     <img src={src} alt="" className="preview-img" />
                     {i === 0 && <div className="preview-cover">Cover</div>}
-                    <button type="button" className="preview-remove"
+                    <button type="button" aria-label={`Remove photo ${i + 1}`} className="preview-remove"
                       onClick={() => removeImage(i)}>
                       <i className="ti ti-x" />
                     </button>
@@ -216,6 +202,7 @@ export default function CreateListing() {
           </div>
 
           )}
+          {error && <div className="create-error" role="alert">{error}</div>}
           <button className="submit-btn" type="submit" disabled={loading}>
             {loading ? (
               <><i className="ti ti-loader-2 spin" /> {id ? 'Saving…' : 'Uploading images and posting…'}</>

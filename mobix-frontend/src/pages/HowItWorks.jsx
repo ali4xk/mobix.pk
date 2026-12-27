@@ -1,3 +1,4 @@
+import { conditionGrades as CONDITIONS } from '../catalog'
 import './HowItWorks.css'
 
 const STEPS_BUYER = [
@@ -44,14 +45,6 @@ const STEPS_SELLER = [
     title: 'Complete the sale',
     desc: 'Meet the buyer safely, hand over the device, and mark your listing as sold.'
   }
-]
-
-const CONDITIONS = [
-  { grade: 'Like New', color: '#22C55E', desc: 'No scratches, original accessories, under 3 months old' },
-  { grade: 'Excellent', color: '#3B82F6', desc: 'Minor signs of use, fully functional, all accessories included' },
-  { grade: 'Good', color: '#F59E0B', desc: 'Visible wear but fully functional, may lack some accessories' },
-  { grade: 'Fair', color: '#F97316', desc: 'Noticeable damage or missing parts, functional with caveats' },
-  { grade: 'For Parts', color: '#F43F5E', desc: 'Not fully functional, sold as-is for repair or parts' },
 ]
 
 const TRUST_ITEMS = [

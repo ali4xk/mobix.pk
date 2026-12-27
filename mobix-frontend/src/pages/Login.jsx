@@ -36,14 +36,14 @@ export default function Login() {
         <h1 className="auth-title">Welcome back</h1>
         <p className="auth-sub">Login to your account</p>
 
-        {error && <div className="auth-error"><i className="ti ti-alert-circle" /> {error}</div>}
+        {error && <div className="auth-error" role="alert"><i className="ti ti-alert-circle" /> {error}</div>}
 
         <form className="auth-form" onSubmit={handleSubmit}>
           <div className="form-group">
             <label className="form-label">Email</label>
             <input
               className="form-input"
-              type="email"
+              type="email" autoComplete="email"
               name="email"
               placeholder="you@example.com"
               value={form.email}
@@ -71,7 +71,7 @@ export default function Login() {
         </form>
 
         <p className="auth-switch">
-          Don't have an account? <Link to="/register">Register</Link>
+          Don't have an account? <Link state={state} to="/register">Register</Link>
         </p>
       </div>
     </div>
