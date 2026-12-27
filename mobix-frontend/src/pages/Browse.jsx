@@ -1,49 +1,31 @@
-import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import ListingCard from '../components/ListingCard'
-import axios from 'axios'
+import useListings from '../useListings'
 import './Browse.css'
 
-const CATEGORIES = ['mobile', 'laptop', 'tablet', 'accessory', 'gaming']
+import { categories } from '../catalog'
+const CATEGORIES = Object.keys(categories)
 const CITIES = ['Lahore', 'Karachi', 'Islamabad', 'Rawalpindi', 'Faisalabad', 'Multan', 'Peshawar']
 const CONDITIONS = ['Like New', 'Excellent', 'Good', 'Fair', 'For Parts']
 
 export default function Browse() {
-  const [searchParams] = useSearchParams()
-  const [listings, setListings] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [filters, setFilters] = useState({
-    category: searchParams.get('category') || '',
-    city: searchParams.get('city') || '',
-    condition: '',
-    min_price: searchParams.get('min_price') || '',
-    max_price: searchParams.get('max_price') || '',
-    search: searchParams.get('search') || '',
-  })
-
-  useEffect(() => { fetchListings() }, [filters])
-
-  const fetchListings = async () => {
-    setLoading(true)
-    try {
-      const params = new URLSearchParams()
-      Object.entries(filters).forEach(([k, v]) => { if (v) params.set(k, v) })
-      const res = await axios.get(`https://mobix-pk.onrender.com/api/listings?${params}`)
-      setListings(res.data.listings)
-    } catch (err) {
-      console.error(err)
-    } finally {
-      setLoading(false)
-    }
+  const [params, setParams] = useSearchParams()
+  const filters = Object.fromEntries(params)
+  const { listings, loading, error, retry, total, pages, current_page: page } = useListings(params.toString())
+  const setFilter = (key, value) => {
+    const next = new URLSearchParams(params)
+    if (key !== 'page') next.delete('page')
+    if (value) next.set(key, value)
+    else next.delete(key)
+    setParams(next, { replace: ['search', 'min_price', 'max_price'].includes(key) })
   }
 
-  const setFilter = (key, value) =>
-    setFilters(f => ({ ...f, [key]: f[key] === value ? '' : value }))
-
-  const clearFilters = () => setFilters({ category: '', city: '', condition: '', min_price: '', max_price: '', search: '' })
+  const clearFilters = () => setParams({})
 
   return (
     <div className="browse-page">
+      <input className="catalog-query" type="search" aria-label="Search electronics" placeholder="Search by product, brand or model"
+        value={filters.search || ''} onChange={e => setFilter('search', e.target.value)} />
       <div className="browse-inner">
         <aside className="sidebar">
           <div className="sidebar-header">
@@ -57,7 +39,7 @@ export default function Browse() {
               <label key={c} className="filter-option">
                 <input type="radio" name="category" checked={filters.category === c}
                   onChange={() => setFilter('category', c)} />
-                <span>{c.charAt(0).toUpperCase() + c.slice(1)}</span>
+                <span>{categories[c]}</span>
               </label>
             ))}
           </div>
@@ -88,12 +70,12 @@ export default function Browse() {
             <div className="filter-label">Price range</div>
             <div className="price-inputs">
               <input type="number" placeholder="Min" className="price-input"
-                value={filters.min_price}
-                onChange={e => setFilters(f => ({ ...f, min_price: e.target.value }))} />
+                min="0" aria-label="min price" value={filters.min_price || ''}
+                onChange={e => setFilter('min_price', e.target.value)} />
               <span className="price-sep">—</span>
               <input type="number" placeholder="Max" className="price-input"
-                value={filters.max_price}
-                onChange={e => setFilters(f => ({ ...f, max_price: e.target.value }))} />
+                min="0" aria-label="max price" value={filters.max_price || ''}
+                onChange={e => setFilter('max_price', e.target.value)} />
             </div>
           </div>
         </aside>
@@ -103,10 +85,12 @@ export default function Browse() {
             <h1 className="browse-title">
               {filters.search ? `Results for "${filters.search}"` : 'Browse listings'}
             </h1>
-            <span className="browse-count">{listings.length} listings</span>
+            <span className="browse-count">{!loading && !error && total + ' listings'}</span>
           </div>
 
-          {loading ? (
+          {!loading && error ? (
+            <div role="alert" className="empty">{error} <button className="cat-tab" onClick={retry}>Retry</button></div>
+          ) : loading ? (
             <div className="loading"><i className="ti ti-loader-2 spin" /> Loading...</div>
           ) : listings.length === 0 ? (
             <div className="empty">
@@ -117,6 +101,13 @@ export default function Browse() {
             <div className="listings-grid">
               {listings.map(l => <ListingCard key={l.id} listing={l} />)}
             </div>
+          )}
+          {!loading && !error && pages > 1 && (
+            <nav className="pager" aria-label="Listing pages">
+              <button disabled={page <= 1} onClick={() => setFilter('page', page - 1)}>Previous</button>
+              {page} / {pages}
+              <button disabled={page >= pages} onClick={() => setFilter('page', page + 1)}>Next</button>
+            </nav>
           )}
         </main>
       </div>

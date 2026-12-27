@@ -1,3 +1,4 @@
+import { categories } from '../catalog'
 import { Link } from 'react-router-dom'
 import './ListingCard.css'
 
@@ -23,7 +24,7 @@ export default function ListingCard({ listing }) {
             <i className="ti ti-device-mobile" />
           </div>
         )}
-        <div className="card-category">{listing.category}</div>
+        <div className="card-category">{categories[listing.category] || listing.category}</div>
       </div>
 
       <div className="card-body">

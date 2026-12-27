@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import axios from 'axios'
+import api from '../api'
 import { useAuth } from '../context/AuthContext'
 import './Dashboard.css'
 
 export default function Dashboard() {
-  const { user, logout } = useAuth()
+  const { user } = useAuth()
   const navigate = useNavigate()
   const [listings, setListings] = useState([])
+  const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -19,34 +20,34 @@ export default function Dashboard() {
     setLoading(true)
     try {
       const token = localStorage.getItem('mobix_token')
-      const res = await axios.get('https://mobix-pk.onrender.com/api/listings/my', {
+      const res = await api.get('/listings/my', {
         headers: { Authorization: `Bearer ${token}` }
       })
       setListings(res.data.listings)
     } catch (err) {
-      console.error(err)
+      setError(err.response?.data?.error || 'Could not finish this request. Refresh and try again.')
     } finally {
       setLoading(false)
     }
   }
 
   const handleDelete = async (id) => {
-    if (!window.confirm('Are you sure you want to delete this listing?')) return
+    if (!window.confirm('Remove this ad from Mobix? Existing conversations will be kept.')) return
     try {
       const token = localStorage.getItem('mobix_token')
-      await axios.delete(`https://mobix-pk.onrender.com/api/listings/${id}`, {
+      await api.delete(`/listings/${id}`, {
         headers: { Authorization: `Bearer ${token}` }
       })
       setListings(l => l.filter(listing => listing.id !== id))
     } catch (err) {
-      console.error(err)
+      setError(err.response?.data?.error || 'Could not finish this request. Refresh and try again.')
     }
   }
 
   const handleMarkSold = async (id) => {
     try {
       const token = localStorage.getItem('mobix_token')
-      await axios.put(`https://mobix-pk.onrender.com/api/listings/${id}`,
+      await api.put(`/listings/${id}`,
         { status: 'sold' },
         { headers: { Authorization: `Bearer ${token}` } }
       )
@@ -54,7 +55,7 @@ export default function Dashboard() {
         listing.id === id ? { ...listing, status: 'sold' } : listing
       ))
     } catch (err) {
-      console.error(err)
+      setError(err.response?.data?.error || 'Could not finish this request. Refresh and try again.')
     }
   }
 
@@ -66,6 +67,7 @@ export default function Dashboard() {
   return (
     <div className="dashboard-page">
       <div className="dashboard-inner">
+        {error && <p role="alert">{error}</p>}
         <div className="dashboard-header">
           <div>
             <h1 className="dashboard-title">Dashboard</h1>
@@ -131,15 +133,18 @@ export default function Dashboard() {
                   </div>
 
                   <div className="listing-row-actions">
-                    <Link to={`/listing/${listing.id}`} className="action-btn view">
+                    <Link aria-label="Edit listing" to={`/listing/${listing.id}/edit`} className="action-btn view">
+                      <i className="ti ti-pencil" />
+                    </Link>
+                    <Link aria-label="View listing" to={`/listing/${listing.id}`} className="action-btn view">
                       <i className="ti ti-eye" />
                     </Link>
                     {listing.status === 'active' && (
-                      <button className="action-btn sold" onClick={() => handleMarkSold(listing.id)}>
+                      <button aria-label="Mark sold" className="action-btn sold" onClick={() => handleMarkSold(listing.id)}>
                         <i className="ti ti-check" />
                       </button>
                     )}
-                    <button className="action-btn delete" onClick={() => handleDelete(listing.id)}>
+                    <button aria-label="Remove listing" className="action-btn delete" onClick={() => handleDelete(listing.id)}>
                       <i className="ti ti-trash" />
                     </button>
                   </div>

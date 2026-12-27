@@ -1,10 +1,9 @@
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import './Navbar.css'
 
 export default function Navbar() {
   const { user, logout } = useAuth()
-  const navigate = useNavigate()
 
   return (
     <nav className="navbar">
@@ -16,7 +15,7 @@ export default function Navbar() {
         <div className="navbar-links">
           <Link to="/browse" className="navbar-link">Browse</Link>
           <Link to="/browse?category=mobile" className="navbar-link">Mobiles</Link>
-          <Link to="/browse?category=laptop" className="navbar-link">Laptops</Link>
+          <Link to="/browse?category=accessory" className="navbar-link">Accessories</Link>
           <Link to="/how-it-works" className="navbar-link">How it works</Link>
         </div>
 

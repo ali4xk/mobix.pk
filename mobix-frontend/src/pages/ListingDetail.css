@@ -222,3 +222,10 @@
 
 @keyframes spin { to { transform: rotate(360deg); } }
 .spin { display: inline-block; animation: spin 1s linear infinite; font-size: 20px; }
+
+.detail-inner > * { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .detail-page { padding: 16px; }
+  .detail-inner { grid-template-columns: 1fr; gap: 20px; }
+  .detail-left { position: static; }
+}

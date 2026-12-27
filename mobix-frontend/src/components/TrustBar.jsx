@@ -1,10 +1,10 @@
 import './TrustBar.css'
 
 const TRUST_ITEMS = [
-  { icon: 'ti-shield-check', title: 'IMEI Verified', sub: 'Stolen phone check' },
-  { icon: 'ti-rosette', title: 'Condition Graded', sub: '5-tier grading system' },
-  { icon: 'ti-user-check', title: 'Seller Verified', sub: 'CNIC confirmed' },
-  { icon: 'ti-lock', title: 'Safe Payments', sub: 'Escrow protected' },
+  { icon: 'ti-map-pin', title: 'Local search', sub: 'Filter by city' },
+  { icon: 'ti-rosette', title: 'Five conditions', sub: 'Selected by sellers' },
+  { icon: 'ti-message', title: 'Direct chat', sub: 'Ask before you buy' },
+  { icon: 'ti-camera', title: 'Listing photos', sub: 'At least two per ad' },
 ]
 
 export default function TrustBar() {

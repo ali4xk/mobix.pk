@@ -163,3 +163,15 @@
 
 @keyframes spin { to { transform: rotate(360deg); } }
 .spin { display: inline-block; animation: spin 1s linear infinite; font-size: 20px; }
+
+.catalog-query { display: block; width: 100%; max-width: 1200px; margin: 0 auto 18px; }
+.sidebar { max-height: calc(100vh - 100px); overflow: auto; }
+.pager { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 24px; }
+.pager button { padding: 10px 16px; border-radius: 8px; color: white; background: #2563eb; border: none; }
+.pager button:disabled { opacity: .5; }
+@media (max-width: 740px) {
+  .browse-inner { flex-direction: column; }
+  .sidebar { position: static; max-height: 190px; width: 100%; }
+  .browse-main { width: 100%; }
+  .browse-page { padding: 16px; }
+}

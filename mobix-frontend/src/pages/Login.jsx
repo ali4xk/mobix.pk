@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import axios from 'axios'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import api from '../api'
 import { useAuth } from '../context/AuthContext'
 import './Auth.css'
 
 export default function Login() {
+  const { state } = useLocation()
   const { login } = useAuth()
   const navigate = useNavigate()
   const [form, setForm] = useState({ email: '', password: '' })
@@ -18,9 +19,9 @@ export default function Login() {
     setError('')
     setLoading(true)
     try {
-      const res = await axios.post('https://mobix-pk.onrender.com/api/auth/login', form)
+      const res = await api.post('/auth/login', form)
       login(res.data.user, res.data.token)
-      navigate('/')
+      navigate(state?.from || '/', { replace: true })
     } catch (err) {
       setError(err.response?.data?.error || 'Something went wrong')
     } finally {

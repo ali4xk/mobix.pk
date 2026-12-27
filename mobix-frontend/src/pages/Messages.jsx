@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
-import axios from 'axios'
+import api from '../api'
 import { useAuth } from '../context/AuthContext'
 import './Messages.css'
 
@@ -12,6 +12,7 @@ export default function Messages() {
   const [messages, setMessages] = useState([])
   const [newMessage, setNewMessage] = useState('')
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
   const bottomRef = useRef(null)
 
@@ -33,12 +34,12 @@ export default function Messages() {
   const fetchConversations = async () => {
     setLoading(true)
     try {
-      const res = await axios.get('https://mobix-pk.onrender.com/api/messages/conversations', {
+      const res = await api.get('/messages/conversations', {
         headers: { Authorization: `Bearer ${token()}` }
       })
       setConversations(res.data.conversations)
     } catch (err) {
-      console.error(err)
+      setError(err.response?.data?.error || 'Unable to connect. Please try again.')
     } finally {
       setLoading(false)
     }
@@ -46,21 +47,22 @@ export default function Messages() {
 
   const fetchThread = async () => {
     try {
-      const res = await axios.get(`https://mobix-pk.onrender.com/api/messages/${listingId}/${userId}`, {
+      const res = await api.get(`/messages/${listingId}/${userId}`, {
         headers: { Authorization: `Bearer ${token()}` }
       })
       setMessages(res.data.messages)
     } catch (err) {
-      console.error(err)
+      setError(err.response?.data?.error || 'Unable to connect. Please try again.')
     }
   }
 
   const handleSend = async (e) => {
     e.preventDefault()
     if (!newMessage.trim()) return
+    setError('')
     setSending(true)
     try {
-      await axios.post('https://mobix-pk.onrender.com/api/messages', {
+      await api.post('/messages', {
         receiver_id: parseInt(userId),
         listing_id: parseInt(listingId),
         content: newMessage.trim()
@@ -69,7 +71,7 @@ export default function Messages() {
       fetchThread()
       fetchConversations()
     } catch (err) {
-      console.error(err)
+      setError(err.response?.data?.error || 'Unable to connect. Please try again.')
     } finally {
       setSending(false)
     }
@@ -89,7 +91,8 @@ export default function Messages() {
 
   return (
     <div className="messages-page">
-      <div className="messages-inner">
+      {error && <p role="alert">{error}</p>}
+      <div className={listingId ? "messages-inner has-thread" : "messages-inner"}>
         <aside className="conversations-panel">
           <div className="conversations-header">
             <h2 className="conversations-title">Messages</h2>
@@ -132,6 +135,7 @@ export default function Messages() {
           ) : (
             <>
               <div className="thread-header">
+                <Link to="/messages" className="inbox-link">Inbox</Link>
                 <div className="thread-header-info">
                   <div className="thread-avatar">
                     {conversations.find(c => c.listing_id == listingId && c.other_user_id == userId)?.other_user_name?.charAt(0).toUpperCase() || '?'}
@@ -170,6 +174,7 @@ export default function Messages() {
                 <input
                   className="message-input"
                   type="text"
+                  maxLength={2000}
                   placeholder="Type a message..."
                   value={newMessage}
                   onChange={e => setNewMessage(e.target.value)}

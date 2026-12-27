@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import axios from 'axios'
+import api from '../api'
 import { useAuth } from '../context/AuthContext'
 import './Auth.css'
 
@@ -20,7 +20,7 @@ export default function Register() {
     setError('')
     setLoading(true)
     try {
-      const res = await axios.post('https://mobix-pk.onrender.com/api/auth/register', form)
+      const res = await api.post('/auth/register', form)
       login(res.data.user, res.data.token)
       navigate('/')
     } catch (err) {

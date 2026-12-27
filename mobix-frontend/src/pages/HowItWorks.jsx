@@ -9,7 +9,7 @@ const STEPS_BUYER = [
   {
     icon: 'ti-shield-check',
     title: 'Check the listing',
-    desc: 'Every listing shows condition grade, seller rating, and verification badges so you know what you are getting.'
+    desc: 'Compare the photos and the condition selected by the seller. Ask about repairs, faults and included accessories.'
   },
   {
     icon: 'ti-message',
@@ -18,8 +18,8 @@ const STEPS_BUYER = [
   },
   {
     icon: 'ti-star',
-    title: 'Leave a review',
-    desc: 'After the transaction, leave a review for the seller. This helps build trust for the whole community.'
+    title: 'Inspect before paying',
+    desc: 'Test the item, check ownership and agree on the final price before paying.'
   }
 ]
 
@@ -27,7 +27,7 @@ const STEPS_SELLER = [
   {
     icon: 'ti-user-plus',
     title: 'Create an account',
-    desc: 'Sign up with your email and phone number. Verify your phone to get started.'
+    desc: 'Sign up with your email, phone number and password.'
   },
   {
     icon: 'ti-camera-plus',
@@ -36,7 +36,7 @@ const STEPS_SELLER = [
   },
   {
     icon: 'ti-bell',
-    title: 'Get notified',
+    title: 'Check your inbox',
     desc: 'Buyers will message you directly. Respond quickly to increase your chances of selling fast.'
   },
   {
@@ -55,17 +55,17 @@ const CONDITIONS = [
 ]
 
 const TRUST_ITEMS = [
-  { icon: 'ti-shield-check', title: 'IMEI Verification', desc: 'We check every listed phone against stolen and blacklisted device databases.' },
-  { icon: 'ti-user-check', title: 'Seller Verification', desc: 'Sellers verify their phone number. CNIC verification coming soon for extra trust.' },
-  { icon: 'ti-rosette', title: 'Condition Grading', desc: 'Our 5-tier grading system sets clear expectations so there are no surprises.' },
-  { icon: 'ti-lock', title: 'Escrow Payments', desc: 'Coming soon — pay through Mobix and funds are only released when you confirm receipt.' },
+  { icon: 'ti-shield-check', title: 'Check the device', desc: 'Mobix does not check IMEIs. Ask for proof of purchase and compare the device details with the receipt.' },
+  { icon: 'ti-user-check', title: 'Know the seller', desc: 'Mobix does not verify seller identities. Never send identity documents or login codes in chat.' },
+  { icon: 'ti-rosette', title: 'Condition Grading', desc: 'Sellers choose one of five condition grades. Inspect the device yourself.' },
+  { icon: 'ti-lock', title: 'Pay directly', desc: 'Mobix does not collect payments or offer escrow. Avoid advance deposits.' },
 ]
 
 const FAQS = [
   { q: 'Is Mobix free to use?', a: 'Yes, listing and browsing is completely free. We will introduce optional paid features like featured listings in the future.' },
-  { q: 'How do I know if a phone is stolen?', a: 'We run IMEI checks on listed phones to verify they are not blacklisted or reported stolen.' },
-  { q: 'What if I get scammed?', a: 'Report any suspicious listing immediately using the Report button. Our team reviews all reports within 24 hours.' },
-  { q: 'Can dealers list on Mobix?', a: 'Yes, small phone shops and dealers are welcome. Verified Dealer accounts are coming soon with extra features.' },
+  { q: 'How do I know if a phone is stolen?', a: 'Mobix cannot certify ownership or blacklist status. Walk away if the seller cannot establish ownership.' },
+  { q: 'What if I get scammed?', a: 'Keep your messages and transaction records. If you sent money, contact your payment provider promptly.' },
+  { q: 'Can dealers list on Mobix?', a: 'Yes, electronics shops and individual sellers can both post listings.' },
   { q: 'Which cities are supported?', a: 'Mobix currently covers all major cities in Pakistan including Lahore, Karachi, Islamabad, Rawalpindi, Faisalabad, Multan, and Peshawar.' },
 ]
 
@@ -76,7 +76,7 @@ export default function HowItWorks() {
       <section className="hiw-hero">
         <div className="hiw-hero-inner">
           <div className="hiw-badge">How it works</div>
-          <h1 className="hiw-title">Buying and selling made <span>safe</span></h1>
+          <h1 className="hiw-title">Buying and selling on <span>Mobix</span></h1>
           <p className="hiw-sub">Mobix is built around trust. Here's everything you need to know to buy and sell with confidence.</p>
         </div>
       </section>
@@ -134,7 +134,7 @@ export default function HowItWorks() {
 
         <section className="hiw-section">
           <h2 className="hiw-section-title">
-            <i className="ti ti-shield" /> How we keep you safe
+            <i className="ti ti-shield" /> Before you trade
           </h2>
           <div className="trust-grid">
             {TRUST_ITEMS.map((item, i) => (

@@ -320,3 +320,13 @@
 
 @keyframes spin { to { transform: rotate(360deg); } }
 .spin { display: inline-block; animation: spin 1s linear infinite; }
+
+.inbox-link { display: none; }
+@media (max-width: 760px) {
+  .messages-page { height: calc(100dvh - 145px); }
+  .messages-inner:not(.has-thread) .thread-panel, .has-thread .conversations-panel { display: none; }
+  .conversations-panel { width: 100%; }
+  .inbox-link { display: inline; color: var(--accent-light); }
+  .thread-header { gap: 10px; flex-wrap: wrap; }
+  .thread-panel, .message-input { min-width: 0; }
+}

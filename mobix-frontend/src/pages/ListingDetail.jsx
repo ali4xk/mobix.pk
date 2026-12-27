@@ -1,6 +1,7 @@
+import { categories } from '../catalog'
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import axios from 'axios'
+import api from '../api'
 import { useAuth } from '../context/AuthContext'
 import './ListingDetail.css'
 
@@ -9,7 +10,7 @@ export default function ListingDetail() {
   const { user } = useAuth()
   const navigate = useNavigate()
   const [listing, setListing] = useState(null)
-  const [seller, setSeller] = useState(null)
+  const [error, setError] = useState('')
   const [activeImg, setActiveImg] = useState(0)
   const [loading, setLoading] = useState(true)
 
@@ -22,31 +23,26 @@ export default function ListingDetail() {
   }
 
   useEffect(() => {
-    fetchListing()
-  }, [id])
-
-  const fetchListing = async () => {
+    const controller = new AbortController()
+    const { signal } = controller
     setLoading(true)
-    try {
-      const res = await axios.get(`https://mobix-pk.onrender.com/api/listings/${id}`)
-      setListing(res.data)
-      const sellerRes = await axios.get(`https://mobix-pk.onrender.com/api/auth/me`, {
-        headers: { Authorization: `Bearer ${localStorage.getItem('mobix_token')}` }
+    setListing(null)
+    setActiveImg(0)
+    api.get('/listings/' + id, { signal })
+      .then(res => { if (!signal.aborted) setListing(res.data) })
+      .catch(err => {
+        if (!signal.aborted) setError(err.response?.status === 404 ? 'Listing not found.' : 'Could not load this listing. Please refresh.')
       })
-      setSeller(sellerRes.data)
-    } catch (err) {
-      console.error(err)
-    } finally {
-      setLoading(false)
-    }
-  }
+      .finally(() => { if (!signal.aborted) setLoading(false) })
+    return () => controller.abort()
+  }, [id])
 
   const formatPrice = (price) =>
     'Rs. ' + price.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',')
 
   const handleContact = () => {
     if (!user) {
-      navigate('/login')
+      navigate('/login', { state: { from: '/listing/' + id } })
       return
     }
     navigate(`/messages/${listing.id}/${listing.seller_id}`)
@@ -59,7 +55,7 @@ export default function ListingDetail() {
   )
 
   if (!listing) return (
-    <div className="detail-loading">Listing not found.</div>
+    <div className="detail-loading">{error}</div>
   )
 
   return (
@@ -92,7 +88,7 @@ export default function ListingDetail() {
         </div>
 
         <div className="detail-right">
-          <div className="detail-category">{listing.category}</div>
+          <div className="detail-category">{categories[listing.category] || listing.category}</div>
           <h1 className="detail-title">{listing.title}</h1>
 
           <div className="detail-price">{formatPrice(listing.price)}</div>
@@ -146,14 +142,16 @@ export default function ListingDetail() {
             </div>
           </div>
 
-          {user && String(user.id) !== String(listing.seller_id) && (
+          {listing.seller_name && <p>Listed by {listing.seller_name}</p>}
+          {listing.status === 'sold' && <p>This item has sold.</p>}
+          {listing.status === 'active' && user && String(user.id) !== String(listing.seller_id) && (
             <button className="contact-btn" onClick={handleContact}>
               <i className="ti ti-message" />
               Contact seller
             </button>
           )}
 
-          {!user && (
+          {listing.status === 'active' && !user && (
             <button className="contact-btn" onClick={handleContact}>
               <i className="ti ti-message" />
               Login to contact seller

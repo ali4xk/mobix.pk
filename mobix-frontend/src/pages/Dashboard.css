@@ -247,3 +247,12 @@
 
 @keyframes spin { to { transform: rotate(360deg); } }
 .spin { display: inline-block; animation: spin 1s linear infinite; font-size: 20px; }
+
+@media (max-width: 760px) {
+  .dashboard-page { padding: 16px; }
+  .dashboard-header, .listing-row { flex-wrap: wrap; gap: 12px; }
+  .dashboard-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .stat-card { padding: 10px; }
+  .listing-row-actions { width: 100%; justify-content: space-between; }
+  .listing-row-actions .action-btn { width: 44px; height: 44px; }
+}

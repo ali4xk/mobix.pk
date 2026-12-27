@@ -21,10 +21,12 @@ export default function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/create-listing" element={<CreateListing />} />
+        <Route path="/create-listing" element={<CreateListing key="new" />} />
         <Route path="/messages" element={<Messages />} />
         <Route path="/messages/:listingId/:userId" element={<Messages />} />
         <Route path="/how-it-works" element={<HowItWorks />} />
+        <Route path="/listing/:id/edit" element={<CreateListing key="edit" />} />
+        <Route path="*" element={<main className="empty">Page not found. <a href="/">Back to Mobix</a></main>} />
       </Routes>
     </>
   )

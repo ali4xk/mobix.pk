@@ -11,21 +11,38 @@ messages_bp = Blueprint("messages", __name__)
 @jwt_required()
 def send_message():
     user_id = get_jwt_identity()
-    data = request.get_json()
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify(error="Message required"), 400
 
     receiver_id = data.get("receiver_id")
     listing_id = data.get("listing_id")
     content = data.get("content")
 
-    if not receiver_id or not listing_id or not content:
+    if type(receiver_id) is not int or type(listing_id) is not int or not isinstance(content, str):
+        return jsonify(error="Invalid message"), 400
+    content = content.strip()
+    if not (0 < receiver_id <= 2147483647 and 0 < listing_id <= 2147483647 and 0 < len(content) <= 2000):
         return jsonify({"error": "receiver_id, listing_id and content are required"}), 400
 
     if str(receiver_id) == str(user_id):
         return jsonify({"error": "You cannot message yourself"}), 400
 
     listing = Listing.query.get(listing_id)
-    if not listing:
+    if not listing or listing.status == "removed":
         return jsonify({"error": "Listing not found"}), 404
+
+    if listing.user_id not in (int(user_id), receiver_id):
+        return jsonify(error="Conversation must include the seller"), 403
+    if listing.user_id == int(user_id) and not Message.query.filter_by(
+        listing_id=listing.id, sender_id=receiver_id, receiver_id=listing.user_id
+    ).first():
+        return jsonify(error="Only buyers can start conversations"), 403
+    if listing.status != "active" and not Message.query.filter(
+        Message.listing_id == listing.id, Message.sender_id.in_([int(user_id), receiver_id]),
+        Message.receiver_id.in_([int(user_id), receiver_id])
+    ).first():
+        return jsonify(error="Listing is no longer active"), 400
 
     receiver = User.query.get(receiver_id)
     if not receiver:

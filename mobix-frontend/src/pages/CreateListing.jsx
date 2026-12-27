@@ -1,10 +1,11 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import axios from 'axios'
+import { useState, useEffect } from 'react'
+import { useNavigate, useParams, Navigate } from 'react-router-dom'
+import api from '../api'
 import { useAuth } from '../context/AuthContext'
 import './CreateListing.css'
 
-const CATEGORIES = ['mobile', 'laptop', 'tablet', 'accessory', 'gaming']
+import { categories } from '../catalog'
+const CATEGORIES = Object.keys(categories)
 const CONDITIONS = ['Like New', 'Excellent', 'Good', 'Fair', 'For Parts']
 const CITIES = ['Lahore', 'Karachi', 'Islamabad', 'Rawalpindi', 'Faisalabad', 'Multan', 'Peshawar']
 
@@ -17,6 +18,8 @@ const CONDITION_DESC = {
 }
 
 export default function CreateListing() {
+  const { id } = useParams()
+  const [loaded, setLoaded] = useState(null)
   const { user } = useAuth()
   const navigate = useNavigate()
   const [form, setForm] = useState({
@@ -28,26 +31,49 @@ export default function CreateListing() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
-  if (!user) { navigate('/login'); return null }
+  useEffect(() => {
+    if (!user || !id) return
+    const controller = new AbortController()
+    const { signal } = controller
+    api.get('/listings/' + id, { signal }).then(({ data }) => {
+      if (signal.aborted) return
+      if (String(data.seller_id) !== String(user.id)) {
+        setError('Only the seller can edit this listing.')
+        return
+      }
+      setForm(fields => Object.fromEntries(Object.keys(fields).map(key => [key, data[key] ?? ''])))
+      setLoaded(id)
+    }).catch(() => { if (!signal.aborted) setError('Unable to open this listing.') })
+    return () => controller.abort()
+  }, [user, id])
+
+  useEffect(() => {
+    const urls = images.map(file => URL.createObjectURL(file))
+    setPreviews(urls)
+    return () => urls.forEach(url => URL.revokeObjectURL(url))
+  }, [images])
+
+  if (!user) return <Navigate to="/login" state={{ from: location.pathname }} replace />
+  if (id && loaded !== id) return <p className="empty">{error || 'Loading listing…'}</p>
 
   const handleChange = (e) => setForm(f => ({ ...f, [e.target.name]: e.target.value }))
 
   const handleImages = (e) => {
     const files = Array.from(e.target.files)
-    setImages(files)
-    setPreviews(files.map(f => URL.createObjectURL(f)))
+    setImages(old => [...old, ...files])
+    e.target.value = ""
   }
 
   const removeImage = (index) => {
     setImages(imgs => imgs.filter((_, i) => i !== index))
-    setPreviews(prev => prev.filter((_, i) => i !== index))
+
   }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
     setError('')
 
-    if (images.length < 2) {
+    if (!id && images.length < 2) {
       setError('Please upload at least 2 images')
       return
     }
@@ -55,11 +81,16 @@ export default function CreateListing() {
     setLoading(true)
     try {
       const token = localStorage.getItem('mobix_token')
+      if (id) {
+        await api.put('/listings/' + id, form, { headers: { Authorization: 'Bearer ' + token } })
+        navigate('/listing/' + id)
+        return
+      }
       const formData = new FormData()
       Object.entries(form).forEach(([k, v]) => formData.append(k, v))
       images.forEach(img => formData.append('images', img))
 
-      const res = await axios.post('https://mobix-pk.onrender.com/api/listings', formData, {
+      const res = await api.post('/listings', formData, {
         headers: { Authorization: `Bearer ${token}` }
       })
       navigate(`/listing/${res.data.listing_id}`)
@@ -74,7 +105,7 @@ export default function CreateListing() {
     <div className="create-page">
       <div className="create-inner">
         <div className="create-header">
-          <h1 className="create-title">Post a listing</h1>
+          <h1 className="create-title">{id ? 'Edit listing' : 'Post a listing'}</h1>
           <p className="create-sub">Fill in the details about your device</p>
         </div>
 
@@ -93,7 +124,7 @@ export default function CreateListing() {
                 <select className="form-input" name="category" value={form.category} onChange={handleChange} required>
                   <option value="">Select category</option>
                   {CATEGORIES.map(c => (
-                    <option key={c} value={c}>{c.charAt(0).toUpperCase() + c.slice(1)}</option>
+                    <option key={c} value={c}>{categories[c]}</option>
                   ))}
                 </select>
               </div>
@@ -127,7 +158,7 @@ export default function CreateListing() {
 
               <div className="form-group">
                 <label className="form-label">Price (PKR)</label>
-                <input className="form-input" type="number" name="price"
+                <input className="form-input" type="number" min="1" step="1" name="price"
                   placeholder="e.g. 120000" value={form.price} onChange={handleChange} required />
               </div>
 
@@ -155,6 +186,7 @@ export default function CreateListing() {
             </div>
           </div>
 
+          {id ? <p>Existing photos will be kept.</p> : (
           <div className="form-section">
             <div className="form-section-title">Photos</div>
             <p className="form-section-sub">Upload at least 2 clear photos. First photo will be the cover image.</p>
@@ -183,11 +215,12 @@ export default function CreateListing() {
             )}
           </div>
 
+          )}
           <button className="submit-btn" type="submit" disabled={loading}>
             {loading ? (
-              <><i className="ti ti-loader-2 spin" /> Uploading images & posting...</>
+              <><i className="ti ti-loader-2 spin" /> {id ? 'Saving…' : 'Uploading images and posting…'}</>
             ) : (
-              <><i className="ti ti-check" /> Post listing</>
+              <><i className="ti ti-check" /> {id ? 'Save changes' : 'Post listing'}</>
             )}
           </button>
         </form>

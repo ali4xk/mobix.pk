@@ -235,3 +235,8 @@
 
 @keyframes spin { to { transform: rotate(360deg); } }
 .spin { display: inline-block; animation: spin 1s linear infinite; }
+
+@media (max-width: 640px) {
+  .create-page { padding: 16px; }
+  .form-grid { grid-template-columns: minmax(0, 1fr); }
+}

@@ -6,47 +6,60 @@ from app.utils import upload_image
 
 listings_bp = Blueprint("listings", __name__)
 
-VALID_CATEGORIES = ["mobile", "tablet", "laptop", "accessory", "gaming"]
+VALID_CATEGORIES = [
+    "mobile", "accessory", "laptop", "tablet", "gaming", "computer",
+    "audio", "wearable", "camera", "tv", "appliance", "other",
+]
 VALID_CONDITIONS = ["Like New", "Excellent", "Good", "Fair", "For Parts"]
+
+
+def whole_number(value, minimum=0, maximum=2147483647):
+    digits = str(value)
+    if not digits.isascii() or not digits.isdecimal() or len(digits) > 10:
+        raise ValueError
+    number = int(digits)
+    if not minimum <= number <= maximum:
+        raise ValueError
+    return number
+
+
+def listing_fields(data, partial=False):
+    fields = {}
+    for key, limit in (("title", 200), ("brand", 100), ("model", 100), ("city", 100),
+                       ("condition", 20), ("category", 50), ("description", 10000)):
+        if key not in data and (partial or key == "description"):
+            continue
+        value = data.get(key)
+        if not isinstance(value, str) or len(value.strip()) > limit or (key != "description" and not value.strip()):
+            raise ValueError(f"Invalid {key}")
+        fields[key] = value.strip()
+    if "category" in fields and fields["category"] not in VALID_CATEGORIES:
+        raise ValueError("Invalid category")
+    if "condition" in fields and fields["condition"] not in VALID_CONDITIONS:
+        raise ValueError("Invalid condition")
+    if not partial or "price" in data:
+        try:
+            fields["price"] = whole_number(data.get("price"), 1)
+        except ValueError:
+            raise ValueError("Enter a positive whole price in PKR") from None
+    return fields
+
 
 @listings_bp.route("", methods=["POST"])
 @jwt_required()
 def create_listing():
     user_id = get_jwt_identity()
 
-    title = request.form.get("title")
-    brand = request.form.get("brand")
-    model = request.form.get("model")
-    price = request.form.get("price")
-    condition = request.form.get("condition")
-    category = request.form.get("category")
-    city = request.form.get("city")
-    description = request.form.get("description")
-
-    if not all([title, brand, model, price, condition, category, city]):
-        return jsonify({"error": "All fields are required"}), 400
-
-    if category not in VALID_CATEGORIES:
-        return jsonify({"error": "Invalid category"}), 400
-
-    if condition not in VALID_CONDITIONS:
-        return jsonify({"error": "Invalid condition"}), 400
+    try:
+        fields = listing_fields(request.form)
+    except ValueError as error:
+        return jsonify(error=str(error)), 400
 
     images = request.files.getlist("images")
     if len(images) < 2:
         return jsonify({"error": "At least 2 images are required"}), 400
 
-    listing = Listing(
-        user_id=user_id,
-        title=title,
-        brand=brand,
-        model=model,
-        price=int(price),
-        condition=condition,
-        category=category,
-        city=city,
-        description=description
-    )
+    listing = Listing(user_id=int(user_id), **fields)
 
     db.session.add(listing)
     db.session.flush()
@@ -73,8 +86,15 @@ def get_listings():
     min_price = request.args.get("min_price")
     max_price = request.args.get("max_price")
     search = request.args.get("search")
-    page = int(request.args.get("page", 1))
-    per_page = int(request.args.get("per_page", 20))
+    try:
+        page = whole_number(request.args.get("page", 1), 1, 1000000)
+        per_page = whole_number(request.args.get("per_page", 20), 1, 100)
+        low = whole_number(min_price or 0)
+        high = whole_number(max_price or 2147483647)
+        if low > high:
+            return jsonify(error="Minimum price exceeds maximum price"), 400
+    except ValueError:
+        return jsonify(error="Invalid price or page number"), 400
 
     query = Listing.query.filter_by(status="active")
 
@@ -85,17 +105,18 @@ def get_listings():
     if condition:
         query = query.filter_by(condition=condition)
     if min_price:
-        query = query.filter(Listing.price >= int(min_price))
+        query = query.filter(Listing.price >= low)
     if max_price:
-        query = query.filter(Listing.price <= int(max_price))
+        query = query.filter(Listing.price <= high)
     if search:
+        search = search.strip()
         query = query.filter(
             Listing.title.ilike(f"%{search}%") |
             Listing.brand.ilike(f"%{search}%") |
             Listing.model.ilike(f"%{search}%")
         )
 
-    query = query.order_by(Listing.created_at.desc())
+    query = query.order_by(Listing.created_at.desc(), Listing.id.desc())
     pagination = query.paginate(page=page, per_page=per_page, error_out=False)
 
     listings = []
@@ -126,7 +147,7 @@ def get_listings():
 @jwt_required()
 def get_my_listings():
     user_id = get_jwt_identity()
-    listings = Listing.query.filter_by(user_id=user_id).order_by(Listing.created_at.desc()).all()
+    listings = Listing.query.filter_by(user_id=int(user_id)).filter(Listing.status != "removed").order_by(Listing.created_at.desc(), Listing.id.desc()).all()
 
     result = []
     for listing in listings:
@@ -152,7 +173,11 @@ def get_my_listings():
 def get_listing(listing_id):
     listing = Listing.query.get_or_404(listing_id)
 
-    images = ListingImage.query.filter_by(listing_id=listing.id).all()
+    if listing.status == "removed":
+        return jsonify(error="Listing not found"), 404
+    images = ListingImage.query.filter_by(listing_id=listing.id).order_by(
+        ListingImage.is_primary.desc(), ListingImage.id
+    ).all()
 
     return jsonify({
         "id": listing.id,
@@ -166,6 +191,7 @@ def get_listing(listing_id):
         "description": listing.description,
         "status": listing.status,
         "seller_id": listing.user_id,
+        "seller_name": listing.seller.name,
         "images": [img.image_url for img in images],
         "created_at": listing.created_at.isoformat()
     }), 200
@@ -180,16 +206,19 @@ def update_listing(listing_id):
     if str(listing.user_id) != str(user_id):
         return jsonify({"error": "Unauthorized"}), 403
 
-    data = request.get_json()
-
-    listing.title = data.get("title", listing.title)
-    listing.brand = data.get("brand", listing.brand)
-    listing.model = data.get("model", listing.model)
-    listing.price = data.get("price", listing.price)
-    listing.condition = data.get("condition", listing.condition)
-    listing.city = data.get("city", listing.city)
-    listing.description = data.get("description", listing.description)
-    listing.status = data.get("status", listing.status)
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or listing.status == "removed":
+        return jsonify(error="Listing cannot be updated"), 400
+    try:
+        changes = listing_fields(data, partial=True)
+    except ValueError as error:
+        return jsonify(error=str(error)), 400
+    if "status" in data:
+        if data["status"] not in ("active", "sold"):
+            return jsonify(error="Invalid status"), 400
+        changes["status"] = data["status"]
+    for field, value in changes.items():
+        setattr(listing, field, value)
 
     db.session.commit()
 
@@ -205,7 +234,7 @@ def delete_listing(listing_id):
     if str(listing.user_id) != str(user_id):
         return jsonify({"error": "Unauthorized"}), 403
 
-    db.session.delete(listing)
+    listing.status = "removed"
     db.session.commit()
 
     return jsonify({"message": "Listing deleted successfully"}), 200

@@ -1,40 +1,17 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import Hero from '../components/Hero'
 import TrustBar from '../components/TrustBar'
 import ListingCard from '../components/ListingCard'
-import axios from 'axios'
+import useListings from '../useListings'
 import './Home.css'
 
-const CATEGORIES = [
-  { label: 'All', value: '' },
-  { label: 'Mobiles', value: 'mobile' },
-  { label: 'Laptops', value: 'laptop' },
-  { label: 'Tablets', value: 'tablet' },
-  { label: 'Accessories', value: 'accessory' },
-  { label: 'Gaming', value: 'gaming' },
-]
+import { categories } from '../catalog'
+
+const CATEGORIES = Object.entries({ '': 'All', ...categories })
 
 export default function Home() {
-  const [listings, setListings] = useState([])
   const [activeCategory, setActiveCategory] = useState('')
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    fetchListings()
-  }, [activeCategory])
-
-  const fetchListings = async () => {
-    setLoading(true)
-    try {
-      const params = activeCategory ? `?category=${activeCategory}` : ''
-      const res = await axios.get(`https://mobix-pk.onrender.com/api/listings${params}`)
-      setListings(res.data.listings)
-    } catch (err) {
-      console.error(err)
-    } finally {
-      setLoading(false)
-    }
-  }
+  const { listings, loading, error, retry } = useListings(activeCategory ? 'category=' + activeCategory : '')
 
   return (
     <>
@@ -45,19 +22,21 @@ export default function Home() {
           <div className="section-header">
             <h2 className="section-title">Latest listings</h2>
             <div className="category-tabs">
-              {CATEGORIES.map(cat => (
+              {CATEGORIES.map(([value, label]) => (
                 <button
-                  key={cat.value}
-                  className={`cat-tab ${activeCategory === cat.value ? 'active' : ''}`}
-                  onClick={() => setActiveCategory(cat.value)}
+                  key={value}
+                  className={`cat-tab ${activeCategory === value ? 'active' : ''}`}
+                  onClick={() => setActiveCategory(value)}
                 >
-                  {cat.label}
+                  {label}
                 </button>
               ))}
             </div>
           </div>
 
-          {loading ? (
+          {!loading && error ? (
+            <div role="alert" className="empty">{error} <button className="cat-tab" onClick={retry}>Retry</button></div>
+          ) : loading ? (
             <div className="loading">
               <i className="ti ti-loader-2 spin" />
               Loading listings...
