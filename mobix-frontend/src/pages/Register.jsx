@@ -13,7 +13,7 @@ export default function Register() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
-  const handleChange = (e) => setForm(f => ({ ...f, [e.target.name]: e.target.value }))
+  const handleChange = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }))
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -33,19 +33,28 @@ export default function Register() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <div className="auth-logo">mobix<span>.pk</span></div>
+        <div className="auth-logo">
+          <i aria-hidden="true" className="ti ti-user-plus" />
+        </div>
         <h1 className="auth-title">Create account</h1>
-        <p className="auth-sub">Join Pakistan's trusted electronics marketplace</p>
+        <p className="auth-sub">Create your profile to sell and message other members.</p>
 
-        {error && <div className="auth-error" role="alert"><i className="ti ti-alert-circle" /> {error}</div>}
+        {error && (
+          <div className="auth-error" role="alert">
+            <i aria-hidden="true" className="ti ti-alert-circle" /> {error}
+          </div>
+        )}
 
         <form className="auth-form" onSubmit={handleSubmit}>
           <div className="form-group">
-            <label className="form-label">Full name</label>
+            <label className="form-label" htmlFor="field-name">
+              Full name
+            </label>
             <input
               className="form-input"
               type="text"
               name="name"
+              id="field-name"
               placeholder="Muhammad Ali"
               value={form.name}
               onChange={handleChange}
@@ -54,11 +63,15 @@ export default function Register() {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Email</label>
+            <label className="form-label" htmlFor="field-email">
+              Email
+            </label>
             <input
               className="form-input"
-              type="email" autoComplete="email"
+              type="email"
+              autoComplete="email"
               name="email"
+              id="field-email"
               placeholder="you@example.com"
               value={form.email}
               onChange={handleChange}
@@ -67,11 +80,15 @@ export default function Register() {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Phone number</label>
+            <label className="form-label" htmlFor="field-phone">
+              Phone number
+            </label>
             <input
               className="form-input"
-              type="tel" autoComplete="tel"
+              type="tel"
+              autoComplete="tel"
               name="phone"
+              id="field-phone"
               placeholder="03001234567"
               value={form.phone}
               onChange={handleChange}
@@ -80,26 +97,38 @@ export default function Register() {
           </div>
 
           <div className="form-group">
-            <label className="form-label">City</label>
+            <label className="form-label" htmlFor="field-city">
+              City
+            </label>
             <select
               className="form-input"
               name="city"
+              id="field-city"
               value={form.city}
               onChange={handleChange}
               required
             >
               <option value="">Select your city</option>
-              {CITIES.map(c => <option key={c} value={c}>{c}</option>)}
+              {CITIES.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
             </select>
           </div>
 
           <div className="form-group">
-            <label className="form-label">Password</label>
+            <label className="form-label" htmlFor="field-password">
+              Password
+            </label>
             <input
               className="form-input"
               type="password"
               name="password"
-              minLength={8} maxLength={128} autoComplete="new-password"
+              id="field-password"
+              minLength={8}
+              maxLength={128}
+              autoComplete="new-password"
               placeholder="At least 8 characters"
               value={form.password}
               onChange={handleChange}
@@ -108,12 +137,15 @@ export default function Register() {
           </div>
 
           <button className="auth-btn" type="submit" disabled={loading}>
-            {loading ? <i className="ti ti-loader-2 spin" /> : 'Create account'}
+            {loading ? <i aria-hidden="true" className="ti ti-loader-2 spin" /> : 'Create account'}
           </button>
         </form>
 
         <p className="auth-switch">
-          Already have an account? <Link state={state} to="/login">Login</Link>
+          Already have an account?{' '}
+          <Link state={state} to="/login">
+            Login
+          </Link>
         </p>
       </div>
     </div>

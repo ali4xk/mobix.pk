@@ -1,108 +1,155 @@
-.listing-card {
+.listings-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+.listing-card,
+.skeleton {
+  position: relative;
+  min-width: 0;
+  border-radius: 16px;
+  overflow: hidden;
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 12px;
-  overflow: hidden;
-  display: block;
-  transition: all 0.2s;
-  cursor: pointer;
+  transition:
+    transform 0.18s,
+    border-color 0.18s;
 }
-
-.listing-card:hover {
-  border-color: var(--accent);
+.listing-card:hover,
+.listing-card:focus-within {
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(59, 130, 246, 0.15);
+  border-color: #4780d0;
 }
-
+.listing-card > a {
+  display: block;
+  height: 100%;
+  outline-offset: -3px;
+  border-radius: inherit;
+}
 .card-img-wrap {
+  aspect-ratio: 1.5;
   position: relative;
-  height: 180px;
-  background: var(--bg-secondary);
-  overflow: hidden;
+  background: #1c2c45;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  font-size: 34px;
 }
-
-.card-img {
+.card-img-wrap img {
+  position: absolute;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.3s;
 }
-
-.listing-card:hover .card-img {
-  transform: scale(1.03);
-}
-
-.card-img-placeholder {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 40px;
-  color: var(--border);
-}
-
-.card-category {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  background: rgba(11, 17, 32, 0.85);
-  color: var(--accent-light);
-  font-size: 10px;
-  font-weight: 600;
-  padding: 3px 10px;
-  border-radius: 20px;
-  border: 1px solid var(--accent-border);
-  text-transform: capitalize;
-  backdrop-filter: blur(4px);
-}
-
 .card-body {
-  padding: 14px;
+  padding: 15px;
+  display: grid;
+  gap: 5px;
+  grid-template-columns: minmax(0, 1fr);
 }
-
-.card-title {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-primary);
-  margin-bottom: 4px;
+.card-body h3,
+.card-body p,
+.card-city span {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-
-.card-meta {
-  font-size: 12px;
-  color: var(--text-muted);
-  margin-bottom: 10px;
-}
-
-.card-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 8px;
-}
-
-.card-price {
+.card-body h3 {
   font-size: 16px;
-  font-weight: 700;
-  color: var(--accent);
+  letter-spacing: -0.02em;
 }
-
-.card-condition {
-  font-size: 11px;
-  font-weight: 600;
+.card-body strong {
+  color: #80b7ff;
+  font-size: 21px;
+  letter-spacing: -0.04em;
 }
-
+.card-body p,
 .card-city {
-  font-size: 11px;
-  color: var(--text-muted);
-  display: flex;
-  align-items: center;
-  gap: 4px;
+  color: #adbed4;
+  font-size: 13px;
 }
-
-.card-city i {
+.card-city {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  margin-top: 6px;
+  flex-wrap: wrap;
   font-size: 12px;
+}
+.save-heart {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  width: 37px;
+  height: 37px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #0b1120dc;
+  color: white;
+  font-size: 20px;
+}
+.save-heart:before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+.save-heart[aria-pressed='true'] {
+  color: #83baff;
+}
+.save-heart:hover {
+  background: #152b50;
+}
+.skeleton {
+  aspect-ratio: 0.87;
+  background: linear-gradient(105deg, #151f32 35%, #223451 50%, #151f32 65%);
+  background-size: 250% 100%;
+  animation: glow 1.6s ease-in-out infinite;
+}
+@keyframes glow {
+  to {
+    background-position: -165% 0;
+  }
+}
+@media (max-width: 980px) {
+  .listings-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+@media (max-width: 700px) {
+  .listings-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .card-body {
+    padding: 11px;
+  }
+  .card-body strong {
+    font-size: 18px;
+  }
+  .card-body h3 {
+    font-size: 14px;
+  }
+  .card-body p {
+    font-size: 12px;
+  }
+  .save-heart {
+    top: 6px;
+    right: 6px;
+    width: 34px;
+    height: 34px;
+  }
+}
+@media (max-width: 420px) {
+  .card-city {
+    font-size: 11px;
+  }
+  .card-body {
+    padding: 9px;
+  }
+  .card-body strong {
+    font-size: 16px;
+  }
 }

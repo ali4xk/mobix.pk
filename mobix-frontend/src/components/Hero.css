@@ -1,113 +1,125 @@
 .hero {
-  background: var(--bg-primary);
-  padding: 60px 24px 48px;
+  padding: clamp(36px, 5vw, 68px) var(--gutter);
   text-align: center;
-  border-bottom: 1px solid var(--border);
+  background: var(--banner);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-bottom: 1px solid #233d68;
 }
-
-.hero-inner {
-  max-width: 1200px;
-  margin: 0 auto;
+.hero:before,
+.hero:after {
+  content: '';
+  position: absolute;
+  width: 85%;
+  height: 210%;
+  left: -59%;
+  bottom: -123%;
+  z-index: -1;
+  background: repeating-radial-gradient(
+    ellipse closest-side,
+    transparent 0 12px,
+    #549aff45 13px,
+    transparent 14px
+  );
+  transform: rotate(30deg);
+  mask-image: linear-gradient(90deg, black 60%, transparent);
 }
-
-.hero-badge {
-  display: inline-block;
-  background: var(--accent-dim);
-  color: var(--accent-light);
-  font-size: 12px;
-  font-weight: 500;
-  padding: 5px 14px;
-  border-radius: 20px;
-  border: 1px solid var(--accent-border);
-  margin-bottom: 20px;
-  letter-spacing: 0.04em;
+.hero:after {
+  left: auto;
+  right: -59%;
+  transform: scaleX(-1) rotate(30deg);
 }
-
-.hero-title {
-  font-size: 42px;
-  font-weight: 700;
-  color: var(--text-primary);
-  line-height: 1.2;
-  margin-bottom: 12px;
-  letter-spacing: -0.8px;
+.hero h1 {
+  font-size: clamp(27px, 4.6vw, 56px);
+  letter-spacing: -0.052em;
+  font-weight: 750;
+  line-height: 1.15;
 }
-
-.hero-title span {
-  color: var(--accent);
+.hero h1 span {
+  color: #69aaff;
 }
-
-.hero-sub {
-  font-size: 15px;
-  color: var(--text-muted);
-  margin-bottom: 32px;
+.hero p {
+  color: #bfcee6;
+  margin: 10px auto 25px;
+  font-size: 16px;
 }
-
-.market-search {
-  display: grid;
-  grid-template-columns: 2.4fr 1.3fr 1fr 1.45fr auto;
-  gap: 6px;
-  margin: 0 auto 20px;
-  max-width: 1080px;
-  padding: 8px;
-  border-radius: 14px;
-  background: var(--bg-card);
-  border: 1px solid var(--accent);
-}
-
-.market-search input, .market-search select, .catalog-query {
-  background: var(--bg-secondary);
-  color: var(--text-primary);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 12px;
-  font: inherit;
-  font-size: 14px;
-  min-width: 0;
-}
-@media (max-width: 960px) {
-  .market-search { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .market-search input { grid-column: 1 / -1; }
-  .hero { padding: 32px 14px; }
-  .hero-title { font-size: 32px; }
-}
-
-.search-btn {
-  background: var(--accent);
-  color: #fff;
-  border: none;
-  height: 100%;
-  padding: 0 24px;
-  font-size: 14px;
-  font-weight: 600;
+.market-search,
+.market-city {
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-  border-radius: 0 10px 10px 0;
-  transition: background 0.2s;
+  gap: 10px;
 }
-
-.market-search .search-btn { height: auto; margin: 0; min-height: 44px; justify-content: center; }
-.search-btn:hover { background: #2563eb; }
-
-.search-tags {
-  display: flex;
-  gap: 8px;
-  justify-content: center;
-  flex-wrap: wrap;
+.market-search {
+  margin: auto;
+  max-width: 765px;
+  padding: 7px 7px 7px 17px;
+  background: #0b1325;
+  border: 1px solid #426292;
+  border-radius: 15px;
+  box-shadow: 0 8px 28px #03091a50;
 }
-
-.tag {
-  background: var(--accent-dim);
-  color: var(--accent-light);
-  font-size: 12px;
-  padding: 5px 14px;
-  border-radius: 20px;
-  border: 1px solid var(--accent-border);
-  transition: all 0.2s;
+.market-search:focus-within {
+  border-color: var(--accent-light);
 }
-
-.tag:hover {
-  background: var(--accent);
-  color: #fff;
+.market-search .ti {
+  font-size: 20px;
+  color: #a5b4cb;
+}
+.market-search input {
+  flex: 1;
+  font-size: 16px;
+  background: none;
+  padding: 8px 0;
+  border: none;
+}
+.market-search input::placeholder {
+  color: #99a9c2;
+}
+.market-city {
+  gap: 3px;
+  padding-left: 14px;
+  border-left: 1px solid #374662;
+}
+.market-city select {
+  background: #0b1325;
+  border: 0;
+  color: #d0def4;
+  padding: 6px 3px;
+}
+.search-btn {
+  border-radius: 10px;
+  padding: 0 23px;
+  height: 46px;
+  background: #286be0;
+  font-weight: 650;
+  font-size: 15px;
+}
+.search-btn:hover {
+  background: #205bce;
+}
+@media (max-width: 650px) {
+  .market-search {
+    flex-wrap: wrap;
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  .market-search input {
+    flex: 1 1 80%;
+  }
+  .market-city {
+    flex: 1;
+    padding: 0;
+    border: none;
+  }
+  .hero p {
+    font-size: 14px;
+    margin: 10px auto 18px;
+  }
+  .hero {
+    padding-block: 28px;
+  }
+  .search-btn {
+    padding: 0 15px;
+  }
 }

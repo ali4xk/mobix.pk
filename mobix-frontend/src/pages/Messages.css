@@ -310,7 +310,7 @@
 }
 
 .send-btn:hover {
-  background: #2563EB;
+  background: #2563eb;
 }
 
 .send-btn:disabled {
@@ -318,15 +318,140 @@
   cursor: not-allowed;
 }
 
-@keyframes spin { to { transform: rotate(360deg); } }
-.spin { display: inline-block; animation: spin 1s linear infinite; }
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.spin {
+  display: inline-block;
+  animation: spin 1s linear infinite;
+}
 
-.inbox-link { display: none; }
+.inbox-link {
+  display: none;
+}
 @media (max-width: 760px) {
-  .messages-page { height: calc(100dvh - 145px); }
-  .messages-inner:not(.has-thread) .thread-panel, .has-thread .conversations-panel { display: none; }
-  .conversations-panel { width: 100%; }
-  .inbox-link { display: inline; color: var(--accent-light); }
-  .thread-header { gap: 10px; flex-wrap: wrap; }
-  .thread-panel, .message-input { min-width: 0; }
+  .messages-page {
+    height: calc(100dvh - 145px);
+  }
+  .messages-inner:not(.has-thread) .thread-panel,
+  .has-thread .conversations-panel {
+    display: none;
+  }
+  .conversations-panel {
+    width: 100%;
+  }
+  .inbox-link {
+    display: inline;
+    color: var(--accent-light);
+  }
+  .thread-header {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .thread-panel,
+  .message-input {
+    min-width: 0;
+  }
+}
+
+.messages-page {
+  height: calc(100dvh - 73px);
+  padding: 20px var(--gutter);
+  flex-direction: column;
+}
+.messages-inner {
+  min-height: 0;
+  flex: 1;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--bg-secondary);
+  overflow: hidden;
+}
+.conversations-header,
+.thread-header {
+  background: var(--bg-card);
+  min-height: 78px;
+}
+.conversations-title {
+  font-size: 22px;
+}
+.thread-panel {
+  background: radial-gradient(ellipse at 80% 0, #142746, transparent 65%), var(--bg-primary);
+}
+.thread-header-info,
+.thread-header-info > div:last-child {
+  min-width: 0;
+}
+.thread-listing,
+.thread-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.thread-view-listing {
+  flex-shrink: 0;
+  color: var(--accent-light);
+}
+.message-bubble .bubble-content {
+  overflow-wrap: anywhere;
+}
+.sent .bubble-content,
+.send-btn {
+  background: #286be0;
+}
+.received .bubble-content,
+.thread-input {
+  background: var(--bg-card);
+}
+.message-input {
+  font-size: 16px;
+  min-width: 0;
+}
+.messages-page [role='alert'] {
+  padding: 8px 12px;
+  background: #491e32;
+  color: #ffc6d0;
+}
+@media (max-width: 900px) {
+  .messages-page {
+    height: calc(100dvh - 97px);
+  }
+}
+@media (max-width: 760px) {
+  .messages-page {
+    padding: 0;
+  }
+  .messages-inner {
+    border: 0;
+    border-radius: 0;
+  }
+  .thread-header {
+    padding: 13px;
+    gap: 10px;
+  }
+  .thread-header-info {
+    flex: 1;
+    gap: 8px;
+  }
+  .thread-avatar {
+    display: none;
+  }
+  .thread-input {
+    padding: 12px;
+  }
+  .thread-messages {
+    padding: 15px;
+  }
+  .thread-view-listing {
+    font-size: 12px;
+  }
+}
+.conversations-panel {
+  overflow-y: auto;
+}
+.conv-item,
+.conversations-header {
+  flex-shrink: 0;
 }

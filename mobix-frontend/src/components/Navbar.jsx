@@ -1,50 +1,47 @@
-import { Link } from 'react-router-dom'
+import { NavLink, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { useSaved } from '../context/Saved'
 import './Navbar.css'
 
 export default function Navbar() {
   const { user, logout } = useAuth()
-
+  const { ids } = useSaved()
   return (
-    <nav className="navbar">
-      <div className="navbar-inner">
+    <header className="navbar">
+      <nav className="navbar-inner" aria-label="Main">
         <Link to="/" className="navbar-logo">
           mobix<span>.pk</span>
         </Link>
-
         <div className="navbar-links">
-          <Link to="/browse" className="navbar-link">Browse</Link>
-          <Link to="/browse?category=mobile" className="navbar-link">Mobiles</Link>
-          <Link to="/browse?category=accessory" className="navbar-link">Accessories</Link>
-          <Link to="/how-it-works" className="navbar-link">How it works</Link>
-        </div>
-
-        <div className="navbar-actions">
-          {user ? (
-            <>
-              <Link to="/dashboard" className="navbar-link">Dashboard</Link>
-              <Link to="/messages" className="navbar-link">
-                <i className="ti ti-message" /> Messages
-              </Link>
-              <Link to="/create-listing" className="btn-post">
-                <i className="ti ti-plus" />
-                Post a listing
-              </Link>
-              <button aria-label="Log out" className="navbar-logout" onClick={logout}>
-                <i className="ti ti-logout" />
-              </button>
-            </>
-          ) : (
-            <>
-              <Link to="/login" className="navbar-link">Login</Link>
-              <Link to="/create-listing" className="btn-post">
-                <i className="ti ti-plus" />
-                Post a listing
-              </Link>
-            </>
+          <NavLink to="/browse">Browse</NavLink>
+          {!user && <Link to="/browse?category=mobile">Phones</Link>}
+          {!user && <Link to="/browse?category=accessory">Accessories</Link>}
+          <NavLink to="/how-it-works">How it works</NavLink>
+          {user && <NavLink to="/dashboard">My listings</NavLink>}
+          {user && (
+            <NavLink to="/messages">
+              <i aria-hidden="true" className="ti ti-message-circle" /> Messages
+            </NavLink>
           )}
         </div>
-      </div>
-    </nav>
+        <div className="navbar-actions">
+          <NavLink to="/saved" aria-label={'Saved listings (' + ids.length + ')'}>
+            <i aria-hidden="true" className="ti ti-heart" />
+            <span>Saved</span>
+            {ids.length > 0 && <b>{ids.length}</b>}
+          </NavLink>
+          {user ? (
+            <button className="navbar-logout" aria-label="Log out" title="Log out" onClick={logout}>
+              <i aria-hidden="true" className="ti ti-logout" />
+            </button>
+          ) : (
+            <Link to="/login">Login</Link>
+          )}
+          <Link to="/create-listing" className="btn-post">
+            <i aria-hidden="true" className="ti ti-plus" /> Sell
+          </Link>
+        </div>
+      </nav>
+    </header>
   )
 }

@@ -5,6 +5,7 @@ export default function useListings(query) {
   const [data, setData] = useState(null)
   const [attempt, setAttempt] = useState(0)
   useEffect(() => {
+    if (query == null) return
     const controller = new AbortController()
     const { signal } = controller
     const timer = setTimeout(async () => {

@@ -12,7 +12,7 @@ export default function Login() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
-  const handleChange = (e) => setForm(f => ({ ...f, [e.target.name]: e.target.value }))
+  const handleChange = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }))
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -32,19 +32,29 @@ export default function Login() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <div className="auth-logo">mobix<span>.pk</span></div>
+        <div className="auth-logo">
+          <i aria-hidden="true" className="ti ti-lock" />
+        </div>
         <h1 className="auth-title">Welcome back</h1>
         <p className="auth-sub">Login to your account</p>
 
-        {error && <div className="auth-error" role="alert"><i className="ti ti-alert-circle" /> {error}</div>}
+        {error && (
+          <div className="auth-error" role="alert">
+            <i aria-hidden="true" className="ti ti-alert-circle" /> {error}
+          </div>
+        )}
 
         <form className="auth-form" onSubmit={handleSubmit}>
           <div className="form-group">
-            <label className="form-label">Email</label>
+            <label className="form-label" htmlFor="field-email">
+              Email
+            </label>
             <input
               className="form-input"
-              type="email" autoComplete="email"
+              type="email"
+              autoComplete="email"
               name="email"
+              id="field-email"
               placeholder="you@example.com"
               value={form.email}
               onChange={handleChange}
@@ -53,11 +63,14 @@ export default function Login() {
           </div>
 
           <div className="form-group">
-            <label className="form-label">Password</label>
+            <label className="form-label" htmlFor="field-password">
+              Password
+            </label>
             <input
               className="form-input"
               type="password"
               name="password"
+              id="field-password"
               placeholder="Enter your password"
               value={form.password}
               onChange={handleChange}
@@ -66,12 +79,15 @@ export default function Login() {
           </div>
 
           <button className="auth-btn" type="submit" disabled={loading}>
-            {loading ? <i className="ti ti-loader-2 spin" /> : 'Login'}
+            {loading ? <i aria-hidden="true" className="ti ti-loader-2 spin" /> : 'Login'}
           </button>
         </form>
 
         <p className="auth-switch">
-          Don't have an account? <Link state={state} to="/register">Register</Link>
+          Don't have an account?{' '}
+          <Link state={state} to="/register">
+            Register
+          </Link>
         </p>
       </div>
     </div>

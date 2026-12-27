@@ -78,13 +78,13 @@ export default function HowItWorks() {
 
         <section className="hiw-section">
           <h2 className="hiw-section-title">
-            <i className="ti ti-shopping-cart" /> For buyers
+            <i aria-hidden="true" className="ti ti-shopping-cart" /> For buyers
           </h2>
           <div className="steps-grid">
             {STEPS_BUYER.map((step, i) => (
               <div key={i} className="step-card">
                 <div className="step-number">{i + 1}</div>
-                <div className="step-icon"><i className={`ti ${step.icon}`} /></div>
+                <div className="step-icon"><i aria-hidden="true" className={`ti ${step.icon}`} /></div>
                 <div className="step-title">{step.title}</div>
                 <div className="step-desc">{step.desc}</div>
               </div>
@@ -94,13 +94,13 @@ export default function HowItWorks() {
 
         <section className="hiw-section">
           <h2 className="hiw-section-title">
-            <i className="ti ti-tag" /> For sellers
+            <i aria-hidden="true" className="ti ti-tag" /> For sellers
           </h2>
           <div className="steps-grid">
             {STEPS_SELLER.map((step, i) => (
               <div key={i} className="step-card">
                 <div className="step-number">{i + 1}</div>
-                <div className="step-icon"><i className={`ti ${step.icon}`} /></div>
+                <div className="step-icon"><i aria-hidden="true" className={`ti ${step.icon}`} /></div>
                 <div className="step-title">{step.title}</div>
                 <div className="step-desc">{step.desc}</div>
               </div>
@@ -110,7 +110,7 @@ export default function HowItWorks() {
 
         <section className="hiw-section">
           <h2 className="hiw-section-title">
-            <i className="ti ti-rosette" /> Condition grading system
+            <i aria-hidden="true" className="ti ti-rosette" /> Condition grading system
           </h2>
           <p className="hiw-section-sub">Every listing on Mobix uses our standardized 5-tier condition grading system so buyers always know what to expect.</p>
           <div className="conditions-list">
@@ -127,13 +127,13 @@ export default function HowItWorks() {
 
         <section className="hiw-section">
           <h2 className="hiw-section-title">
-            <i className="ti ti-shield" /> Before you trade
+            <i aria-hidden="true" className="ti ti-shield" /> Before you trade
           </h2>
           <div className="trust-grid">
             {TRUST_ITEMS.map((item, i) => (
               <div key={i} className="trust-card">
                 <div className="trust-card-icon">
-                  <i className={`ti ${item.icon}`} />
+                  <i aria-hidden="true" className={`ti ${item.icon}`} />
                 </div>
                 <div className="trust-card-title">{item.title}</div>
                 <div className="trust-card-desc">{item.desc}</div>
@@ -144,12 +144,12 @@ export default function HowItWorks() {
 
         <section className="hiw-section">
           <h2 className="hiw-section-title">
-            <i className="ti ti-help-circle" /> Frequently asked questions
+            <i aria-hidden="true" className="ti ti-help-circle" /> Frequently asked questions
           </h2>
           <div className="faq-list">
             {FAQS.map((faq, i) => (
               <div key={i} className="faq-item">
-                <div className="faq-q"><i className="ti ti-circle-dot" /> {faq.q}</div>
+                <div className="faq-q"><i aria-hidden="true" className="ti ti-circle-dot" /> {faq.q}</div>
                 <div className="faq-a">{faq.a}</div>
               </div>
             ))}

@@ -1,7 +1,9 @@
+import { SavedProvider } from './context/Saved'
+import { useEffect } from 'react'
 import { useAuth } from './context/AuthContext'
-import { Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom'
+import { Link, Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar'
-import Home from './pages/Home'
+import Home, { Saved } from './pages/Home'
 import Browse from './pages/Browse'
 import ListingDetail from './pages/ListingDetail'
 import Login from './pages/Login'
@@ -14,15 +16,24 @@ import HowItWorks from './pages/HowItWorks'
 function PrivateRoutes() {
   const { user } = useAuth()
   const { pathname, search } = useLocation()
-  return user ? <Outlet key={pathname} /> : <Navigate to="/login" state={{ from: pathname + search }} replace />
+  return user ? (
+    <Outlet key={pathname} />
+  ) : (
+    <Navigate to="/login" state={{ from: pathname + search }} replace />
+  )
 }
 
 export default function App() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
   return (
-    <>
+    <SavedProvider>
       <Navbar />
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/saved" element={<Saved />} />
         <Route path="/browse" element={<Browse />} />
         <Route path="/listing/:id" element={<ListingDetail />} />
         <Route path="/login" element={<Login />} />
@@ -35,8 +46,22 @@ export default function App() {
           <Route path="/messages/:listingId/:userId" element={<Messages />} />
           <Route path="/listing/:id/edit" element={<CreateListing key="edit" />} />
         </Route>
-        <Route path="*" element={<main className="empty">Page not found. <a href="/">Back to Mobix</a></main>} />
+        <Route
+          path="*"
+          element={
+            <main className="empty">
+              Page not found. <a href="/">Back to Mobix</a>
+            </main>
+          }
+        />
       </Routes>
-    </>
+      {!pathname.startsWith('/messages') && (
+        <footer className="site-foot">
+          <Link to="/">Mobix.pk</Link>
+          <Link to="/browse">Browse</Link>
+          <Link to="/how-it-works">Buying and selling</Link>
+        </footer>
+      )}
+    </SavedProvider>
   )
 }

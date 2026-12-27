@@ -131,6 +131,20 @@ def get_listings():
             Listing.model.ilike(f"%{search}%")
         )
 
+    if "ids" in request.args:
+        raw = request.args["ids"].split(",")
+        if len(raw) > 100:
+            return jsonify(error="Too many listing IDs"), 400
+        try:
+            ids = [whole_number(item, 1) for item in raw]
+        except ValueError:
+            return jsonify(error="Invalid listing IDs"), 400
+        query = query.filter(Listing.id.in_(ids))
+    sort = request.args.get("sort", "newest")
+    if sort == "low":
+        query = query.order_by(Listing.price.asc())
+    elif sort == "high":
+        query = query.order_by(Listing.price.desc())
     query = query.order_by(Listing.created_at.desc(), Listing.id.desc())
     pagination = query.paginate(page=page, per_page=per_page, error_out=False)
 

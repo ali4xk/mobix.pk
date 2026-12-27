@@ -1,177 +1,172 @@
 .browse-page {
-  padding: 32px 24px;
-  min-height: 100vh;
+  max-width: 1280px;
+  margin: auto;
+  padding: 26px var(--gutter);
+  min-height: 85vh;
 }
-
-.browse-inner {
-  max-width: 1200px;
-  margin: 0 auto;
-  display: flex;
-  gap: 28px;
-  align-items: flex-start;
-}
-
-.sidebar {
-  width: 220px;
-  flex-shrink: 0;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 20px;
-  position: sticky;
-  top: 80px;
-}
-
-.sidebar-header {
+.browse-tools,
+.browse-header,
+.sidebar-header,
+.price-inputs,
+.pager {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 20px;
+  gap: 12px;
 }
-
+.browse-tools {
+  margin-bottom: 22px;
+}
+.browse-tools .sort {
+  min-height: 46px;
+}
+.catalog-query,
+.price-input {
+  background: var(--bg-card);
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  padding: 12px 15px;
+  width: 100%;
+  font-size: 15px;
+}
+.browse-inner {
+  display: grid;
+  grid-template-columns: 228px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.sidebar {
+  padding: 20px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  position: sticky;
+  top: 88px;
+  max-height: calc(100dvh - 108px);
+  overflow: auto;
+  scrollbar-width: thin;
+}
 .sidebar-title {
-  font-size: 14px;
   font-weight: 700;
-  color: var(--text-primary);
+  font-size: 18px;
 }
-
 .clear-btn {
-  background: none;
-  border: none;
-  font-size: 12px;
-  color: var(--accent);
-  cursor: pointer;
+  color: var(--accent-light);
+  font-weight: 500;
 }
-
 .filter-group {
-  margin-bottom: 20px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid var(--border);
+  border-top: 1px solid var(--border);
+  margin-top: 15px;
+  padding-top: 15px;
 }
-
-.filter-group:last-child {
-  border-bottom: none;
-  margin-bottom: 0;
-  padding-bottom: 0;
-}
-
 .filter-label {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  margin-bottom: 10px;
+  font-weight: 650;
+  margin-bottom: 7px;
 }
-
 .filter-option {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  color: var(--text-secondary);
+  gap: 9px;
+  min-height: 32px;
   cursor: pointer;
-  padding: 4px 0;
-  transition: color 0.15s;
+  color: var(--text-secondary);
 }
-
-.filter-option:hover {
-  color: var(--text-primary);
-}
-
-.filter-option input[type="radio"] {
+.filter-option input {
   accent-color: var(--accent);
+  width: 16px;
+  height: 16px;
 }
-
+.filter-option:has(:checked) {
+  color: var(--accent-light);
+}
 .price-inputs {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  gap: 5px;
 }
-
 .price-input {
-  flex: 1;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  color: var(--text-primary);
-  font-size: 12px;
-  padding: 6px 8px;
-  width: 0;
-}
-
-.price-input:focus {
-  outline: none;
-  border-color: var(--accent);
-}
-
-.price-sep {
-  color: var(--text-muted);
-  font-size: 12px;
-}
-
-.browse-main {
-  flex: 1;
-  min-width: 0;
-}
-
-.browse-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 20px;
-}
-
-.browse-title {
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.browse-count {
-  font-size: 13px;
-  color: var(--text-muted);
-}
-
-.listings-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 16px;
-}
-
-.loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  color: var(--text-muted);
+  padding: 8px;
   font-size: 14px;
-  padding: 60px 0;
 }
-
-.empty {
-  text-align: center;
-  padding: 60px 0;
-  color: var(--text-muted);
+.browse-header {
+  margin-bottom: 18px;
+  flex-wrap: wrap;
 }
-
-.empty i {
-  font-size: 48px;
-  display: block;
-  margin-bottom: 12px;
+.browse-title {
+  font-size: 23px;
+  overflow-wrap: anywhere;
 }
-
-@keyframes spin { to { transform: rotate(360deg); } }
-.spin { display: inline-block; animation: spin 1s linear infinite; font-size: 20px; }
-
-.catalog-query { display: block; width: 100%; max-width: 1200px; margin: 0 auto 18px; }
-.sidebar { max-height: calc(100vh - 100px); overflow: auto; }
-.pager { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 24px; }
-.pager button { padding: 10px 16px; border-radius: 8px; color: white; background: #2563eb; border: none; }
-.pager button:disabled { opacity: .5; }
-@media (max-width: 740px) {
-  .browse-inner { flex-direction: column; }
-  .sidebar { position: static; max-height: 190px; width: 100%; }
-  .browse-main { width: 100%; }
-  .browse-page { padding: 16px; }
+.browse-count {
+  color: var(--text-secondary);
+}
+.browse-main .listings-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.pager {
+  justify-content: center;
+  margin-top: 22px;
+}
+.pager button {
+  background: var(--accent-dim);
+  border-radius: 10px;
+  padding: 12px 20px;
+}
+.filter-toggle {
+  display: none;
+}
+.browse-main .empty p {
+  margin-bottom: 14px;
+}
+@media (max-width: 1050px) {
+  .browse-main .listings-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .sidebar {
+    top: 110px;
+    max-height: calc(100dvh - 126px);
+  }
+}
+@media (max-width: 780px) {
+  .browse-inner {
+    display: block;
+  }
+  .sidebar {
+    display: none;
+    position: static;
+    max-height: none;
+    margin-bottom: 22px;
+  }
+  .sidebar.expanded {
+    display: block;
+  }
+  .filter-toggle {
+    display: flex;
+  }
+  .browse-tools {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .catalog-query {
+    order: -1;
+    flex-basis: 100%;
+    font-size: 16px;
+  }
+  .filter-group {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px 10px;
+  }
+  .filter-label,
+  .price-inputs {
+    grid-column: 1/-1;
+  }
+  .filter-option {
+    min-height: 42px;
+    font-size: 13px;
+  }
+  .sidebar .filter-toggle {
+    width: 100%;
+    margin-top: 16px;
+    background: var(--accent-dim);
+  }
 }

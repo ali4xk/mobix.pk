@@ -1,69 +1,45 @@
-import { categories, CITIES } from '../catalog'
-import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { CITIES } from '../catalog'
 import './Hero.css'
 
-const PRICE_RANGES = [
-  { label: 'Any price', min: '', max: '' },
-  { label: 'Under Rs. 20,000', min: '', max: '20000' },
-  { label: 'Rs. 20,000 – 50,000', min: '20000', max: '50000' },
-  { label: 'Rs. 50,000 – 100,000', min: '50000', max: '100000' },
-  { label: 'Rs. 100,000 – 200,000', min: '100000', max: '200000' },
-  { label: 'Above Rs. 200,000', min: '200000', max: '' },
-]
-const POPULAR_TAGS = ['iPhone 13', 'Samsung S22', 'MacBook', 'AirPods', 'PlayStation 5', 'iPad']
-
-export default function Hero() {
+export default function Hero({ category, city, onCity, sort }) {
   const navigate = useNavigate()
-  const [category, setCategory] = useState('')
-  const [city, setCity] = useState('Any city')
-  const [priceRange, setPriceRange] = useState(PRICE_RANGES[0])
-  const [query, setQuery] = useState('')
-
-  const handleSearch = () => {
+  function search(event) {
+    event.preventDefault()
+    const text = event.currentTarget.elements.keyword.value.trim()
     const params = new URLSearchParams()
+    if (text) params.set('search', text)
+    if (city) params.set('city', city)
     if (category) params.set('category', category)
-    if (query.trim()) params.set('search', query.trim())
-    if (city !== 'Any city') params.set('city', city)
-    if (priceRange.min) params.set('min_price', priceRange.min)
-    if (priceRange.max) params.set('max_price', priceRange.max)
-    navigate(`/browse?${params.toString()}`)
+    if (sort) params.set('sort', sort)
+    navigate('/browse?' + params)
   }
-
-  const handleTag = (tag) => {
-    navigate(`/browse?search=${encodeURIComponent(tag)}`)
-  }
-
   return (
     <section className="hero">
-      <div className="hero-inner">
-        <div className="hero-badge">🇵🇰 Electronics marketplace in Pakistan</div>
-        <h1 className="hero-title">
-          Buy & sell <span>used electronics</span>
-        </h1>
-        <p className="hero-sub">Find phones, accessories and more in your city.</p>
-
-        <form className="market-search" onSubmit={e => { e.preventDefault(); handleSearch() }}>
-          <input type="search" aria-label="Search electronics" placeholder="Search phones, accessories and more" value={query} onChange={e => setQuery(e.target.value)} />
-          <select aria-label="Category" value={category} onChange={e => setCategory(e.target.value)}>
-            <option value="">All categories</option>
-            {Object.entries(categories).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+      <h1>
+        Find your next <span>upgrade.</span>
+      </h1>
+      <p>Buy and sell pre-owned electronics across Pakistan.</p>
+      <form className="market-search" role="search" onSubmit={search}>
+        <i aria-hidden="true" className="ti ti-search" />
+        <input
+          type="search"
+          name="keyword"
+          maxLength={200}
+          aria-label="Search electronics"
+          placeholder="Search phones, accessories and more"
+        />
+        <label className="market-city">
+          <i aria-hidden="true" className="ti ti-map-pin" />
+          <select aria-label="City" value={city} onChange={(e) => onCity(e.target.value)}>
+            <option value="">All Pakistan</option>
+            {CITIES.map((c) => (
+              <option key={c}>{c}</option>
+            ))}
           </select>
-          <select aria-label="City" value={city} onChange={e => setCity(e.target.value)}>
-            {['Any city', ...CITIES].map(c => <option key={c}>{c}</option>)}
-          </select>
-          <select aria-label="Price range" value={priceRange.label} onChange={e => setPriceRange(PRICE_RANGES.find(p => p.label === e.target.value))}>
-            {PRICE_RANGES.map(p => <option key={p.label}>{p.label}</option>)}
-          </select>
-          <button className="search-btn" type="submit"><i className="ti ti-search" /> Search</button>
-        </form>
-
-        <div className="search-tags">
-          {POPULAR_TAGS.map(tag => (
-            <button key={tag} className="tag" onClick={() => handleTag(tag)}>{tag}</button>
-          ))}
-        </div>
-      </div>
+        </label>
+        <button className="search-btn">Search</button>
+      </form>
     </section>
   )
 }

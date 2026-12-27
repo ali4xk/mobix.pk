@@ -25,4 +25,4 @@ export const CITIES = ['Lahore', 'Karachi', 'Islamabad', 'Rawalpindi', 'Faisalab
 export const CONDITIONS = conditionGrades.map(c => c.grade)
 export const conditionColor = Object.fromEntries(conditionGrades.map(c => [c.grade, c.color]))
 export const CONDITION_DESC = Object.fromEntries(conditionGrades.map(c => [c.grade, c.desc]))
-export const formatPrice = price => 'Rs. ' + Number(price).toLocaleString('en-PK')
+export const formatPrice = price => 'Rs. ' + Number(price).toLocaleString('en-US')

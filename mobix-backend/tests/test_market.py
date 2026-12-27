@@ -159,3 +159,17 @@ class Marketplace(unittest.TestCase):
         self.assertIn("error", self.client.get("/api/listings/999").json)
         self.app.config["MAX_CONTENT_LENGTH"] = 100
         self.assertEqual(self.upload([photo(), photo()]).status_code, 413)
+
+    def test_price_order_and_saved_filter(self):
+        first = self.post()
+        second = self.post()
+        self.client.put(first, headers=self.auth(), json={"price": 90000})
+        def get(params):
+            return self.client.get("/api/listings?" + params)
+        self.assertEqual(get("sort=low&per_page=1").json["listings"][0]["price"], 50000)
+        self.assertEqual(get("sort=high&per_page=1").json["listings"][0]["price"], 90000)
+        ids = "ids=" + first.split("/")[-1] + "," + second.split("/")[-1]
+        self.assertEqual(get(ids).json["total"], 2)
+        self.client.delete(first, headers=self.auth())
+        self.assertEqual(get(ids).json["total"], 1)
+        self.assertEqual(get("ids=invalid").status_code, 400)

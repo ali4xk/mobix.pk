@@ -33,7 +33,7 @@ export default function Dashboard() {
     setError('')
     try {
       await api.delete(`/listings/${id}`, { private: true })
-      setListings(l => l.filter(listing => listing.id !== id))
+      setListings((l) => l.filter((listing) => listing.id !== id))
     } catch (err) {
       setError(err.response?.data?.error || 'Could not finish this request. Refresh and try again.')
     }
@@ -42,13 +42,10 @@ export default function Dashboard() {
   const handleMarkSold = async (id) => {
     setError('')
     try {
-      await api.put(`/listings/${id}`,
-        { status: 'sold' },
-        { private: true }
+      await api.put(`/listings/${id}`, { status: 'sold' }, { private: true })
+      setListings((l) =>
+        l.map((listing) => (listing.id === id ? { ...listing, status: 'sold' } : listing)),
       )
-      setListings(l => l.map(listing =>
-        listing.id === id ? { ...listing, status: 'sold' } : listing
-      ))
     } catch (err) {
       setError(err.response?.data?.error || 'Could not finish this request. Refresh and try again.')
     }
@@ -66,7 +63,7 @@ export default function Dashboard() {
             <p className="dashboard-sub">Welcome back, {user?.name}</p>
           </div>
           <Link to="/create-listing" className="create-btn">
-            <i className="ti ti-plus" />
+            <i aria-hidden="true" className="ti ti-plus" />
             Post a listing
           </Link>
         </div>
@@ -74,15 +71,21 @@ export default function Dashboard() {
         <div className="dashboard-stats">
           <div className="stat-card">
             <div className="stat-value">{listings.length}</div>
-            <div className="stat-label">Total listings</div>
+            <div className="stat-label">
+              <i aria-hidden="true" className="ti ti-stack-2" /> Total listings
+            </div>
           </div>
           <div className="stat-card">
-            <div className="stat-value">{listings.filter(l => l.status === 'active').length}</div>
-            <div className="stat-label">Active</div>
+            <div className="stat-value">{listings.filter((l) => l.status === 'active').length}</div>
+            <div className="stat-label">
+              <i aria-hidden="true" className="ti ti-circle-check" /> Active
+            </div>
           </div>
           <div className="stat-card">
-            <div className="stat-value">{listings.filter(l => l.status === 'sold').length}</div>
-            <div className="stat-label">Sold</div>
+            <div className="stat-value">{listings.filter((l) => l.status === 'sold').length}</div>
+            <div className="stat-label">
+              <i aria-hidden="true" className="ti ti-tag" /> Sold
+            </div>
           </div>
         </div>
 
@@ -91,33 +94,39 @@ export default function Dashboard() {
 
           {loading ? (
             <div className="dash-loading">
-              <i className="ti ti-loader-2 spin" /> Loading...
+              <i aria-hidden="true" className="ti ti-loader-2 spin" /> Loading...
             </div>
           ) : error && !listings.length ? (
-            <button className="cat-tab" onClick={fetchMyListings}>Retry</button>
+            <button className="cat-tab" onClick={fetchMyListings}>
+              Retry
+            </button>
           ) : listings.length === 0 ? (
             <div className="dash-empty">
-              <i className="ti ti-inbox" />
+              <i aria-hidden="true" className="ti ti-inbox" />
               <p>You haven't posted any listings yet.</p>
-              <Link to="/create-listing" className="create-btn">Post your first listing</Link>
+              <Link to="/create-listing" className="create-btn">
+                Post your first listing
+              </Link>
             </div>
           ) : (
             <div className="listings-table">
-              {listings.map(listing => (
+              {listings.map((listing) => (
                 <div key={listing.id} className="listing-row">
                   <div className="listing-row-img">
                     {listing.image ? (
                       <img src={listing.image} alt={listing.title} />
                     ) : (
                       <div className="listing-row-placeholder">
-                        <i className="ti ti-device-mobile" />
+                        <i aria-hidden="true" className="ti ti-device-mobile" />
                       </div>
                     )}
                   </div>
 
                   <div className="listing-row-info">
                     <div className="listing-row-title">{listing.title}</div>
-                    <div className="listing-row-meta">{listing.brand} · {listing.city}</div>
+                    <div className="listing-row-meta">
+                      {listing.brand} · {listing.city}
+                    </div>
                   </div>
 
                   <div className="listing-row-price">{formatPrice(listing.price)}</div>
@@ -127,19 +136,35 @@ export default function Dashboard() {
                   </div>
 
                   <div className="listing-row-actions">
-                    <Link aria-label="Edit listing" to={`/listing/${listing.id}/edit`} className="action-btn view">
-                      <i className="ti ti-pencil" />
+                    <Link
+                      aria-label="Edit listing"
+                      to={`/listing/${listing.id}/edit`}
+                      className="action-btn view"
+                    >
+                      <i aria-hidden="true" className="ti ti-pencil" />
                     </Link>
-                    <Link aria-label="View listing" to={`/listing/${listing.id}`} className="action-btn view">
-                      <i className="ti ti-eye" />
+                    <Link
+                      aria-label="View listing"
+                      to={`/listing/${listing.id}`}
+                      className="action-btn view"
+                    >
+                      <i aria-hidden="true" className="ti ti-eye" />
                     </Link>
                     {listing.status === 'active' && (
-                      <button aria-label="Mark sold" className="action-btn sold" onClick={() => handleMarkSold(listing.id)}>
-                        <i className="ti ti-check" />
+                      <button
+                        aria-label="Mark sold"
+                        className="action-btn sold"
+                        onClick={() => handleMarkSold(listing.id)}
+                      >
+                        <i aria-hidden="true" className="ti ti-check" />
                       </button>
                     )}
-                    <button aria-label="Remove listing" className="action-btn delete" onClick={() => handleDelete(listing.id)}>
-                      <i className="ti ti-trash" />
+                    <button
+                      aria-label="Remove listing"
+                      className="action-btn delete"
+                      onClick={() => handleDelete(listing.id)}
+                    >
+                      <i aria-hidden="true" className="ti ti-trash" />
                     </button>
                   </div>
                 </div>
